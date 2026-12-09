@@ -457,6 +457,9 @@ export default function TransactionDrawer({
       // "recently added" ordering in Dashboard.
       ...(isEditMode && transaction.createdAt ? { createdAt: transaction.createdAt } : {}),
       ...(isEditMode && transaction.installment ? { installment: transaction.installment } : {}),
+      // M-74: the drawer has no Caixinha picker, so resend the original links — otherwise the
+      // whole-record replace drops them. BX-08 in the store still relinks Quadrantes on date change.
+      ...(isEditMode && transaction.budgetIds ? { budgetIds: [...transaction.budgetIds] } : {}),
       ...(hasInstallments
         ? { installment: { parentId, currentIndex: 1, total: installmentCount } }
         : {}),
