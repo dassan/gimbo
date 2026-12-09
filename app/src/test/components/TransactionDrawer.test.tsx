@@ -5,7 +5,7 @@ import TransactionDrawer from '@/components/TransactionDrawer'
 import { useDataStore } from '@/store/useDataStore'
 import { makeDataFile } from '@/test/fixtures/dataFile'
 import { formatDateLocal, getTxInvoicePeriod, invoicePeriodKey, todayStr } from '@/lib/utils'
-import type { Transaction } from '@/types'
+import type { Budget, Transaction } from '@/types'
 
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
@@ -280,6 +280,28 @@ describe('TransactionDrawer — edit mode', () => {
       expect(following).toHaveBeenCalledWith(expect.objectContaining({ id: 'i-2' }))
     })
 
+    it('sends the edited occurrence budgetIds when saving this and following (M-74)', async () => {
+      seed()
+      const following = vi.fn()
+      vi.spyOn(useDataStore.getState(), 'updateTransactionAndFollowing').mockImplementation(
+        following
+      )
+      render(
+        <TransactionDrawer
+          open={true}
+          onClose={vi.fn()}
+          transaction={{ ...inst(2), budgetIds: ['manual-1'] }}
+        />
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: /transactions\.saveUpdate/i }))
+      await userEvent.click(screen.getByText('transactions.editThisAndFollowing'))
+
+      expect(following).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'i-2', budgetIds: ['manual-1'] })
+      )
+    })
+
     it('does not ask when the installment is the last one', async () => {
       seed()
       const updateTransaction = vi.fn()
@@ -326,6 +348,95 @@ describe('TransactionDrawer — edit mode', () => {
     rerender(<TransactionDrawer open={true} onClose={vi.fn()} />)
 
     expect(screen.getByDisplayValue('0,00')).toBeInTheDocument()
+  })
+})
+
+// ─── M-74: editing keeps the Caixinha links ──────────────────────────────────
+
+function makeBudget(overrides: Partial<Budget> = {}): Budget {
+  return {
+    id: 'manual-1',
+    name: 'Viagem',
+    emoji: '✈️',
+    color: '#1B4F72',
+    kind: 'expense',
+    target: 1000,
+    period: { mode: 'range', start: '2026-01-01', end: '2026-12-31' },
+    ...overrides,
+  }
+}
+
+describe('TransactionDrawer — M-74: preserva vínculo de Caixinha ao editar', () => {
+  // These go through the real store: drop the updateTransaction spies left by earlier tests.
+  beforeEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('keeps the linked caixinha when only the amount changes', async () => {
+    const tx: Transaction = { ...testTransaction, budgetIds: ['manual-1'] }
+    useDataStore.setState({
+      data: makeDataFile({
+        accounts: [testAccount],
+        categories: [testCategory],
+        budgets: [makeBudget()],
+        transactions: [tx],
+      }),
+    })
+    renderDrawer({ transaction: tx })
+
+    const amountInput = screen.getByPlaceholderText('0,00')
+    await userEvent.clear(amountInput)
+    await userEvent.type(amountInput, '20000')
+    await userEvent.click(screen.getByRole('button', { name: /transactions\.saveUpdate/i }))
+
+    const saved = useDataStore.getState().data!.transactions.find((t) => t.id === tx.id)!
+    expect(saved.amount).toBe(200)
+    expect(saved.budgetIds).toEqual(['manual-1'])
+  })
+
+  it('keeps the manual caixinha and swaps the Quadrante when the date changes', async () => {
+    const today = new Date()
+    const y = today.getFullYear()
+    const m = String(today.getMonth() + 1).padStart(2, '0')
+    const budgets = [
+      makeBudget({
+        id: 'q-slot1',
+        recipeSlug: 'quadrantes',
+        recipeSlot: 1,
+        period: { mode: 'range', start: `${y}-${m}-01`, end: `${y}-${m}-08` },
+      }),
+      makeBudget({
+        id: 'q-slot2',
+        recipeSlug: 'quadrantes',
+        recipeSlot: 2,
+        period: { mode: 'range', start: `${y}-${m}-09`, end: `${y}-${m}-16` },
+      }),
+      makeBudget(),
+    ]
+    const tx: Transaction = {
+      ...testTransaction,
+      date: `${y}-${m}-03`,
+      budgetIds: ['q-slot1', 'manual-1'],
+    }
+    useDataStore.setState({
+      data: makeDataFile({
+        accounts: [testAccount],
+        categories: [testCategory],
+        budgets,
+        transactions: [tx],
+      }),
+    })
+    const { container } = renderDrawer({ transaction: tx })
+
+    const dateInput = container.querySelector('input[type="date"]') as HTMLInputElement
+    fireEvent.change(dateInput, { target: { value: `${y}-${m}-12` } })
+    await userEvent.click(screen.getByRole('button', { name: /transactions\.saveUpdate/i }))
+
+    const saved = useDataStore.getState().data!.transactions.find((t) => t.id === tx.id)!
+    expect(saved.date).toBe(`${y}-${m}-12`)
+    expect(saved.budgetIds).toHaveLength(2)
+    expect(saved.budgetIds).toEqual(expect.arrayContaining(['manual-1', 'q-slot2']))
+    expect(saved.budgetIds).not.toContain('q-slot1')
   })
 })
 
