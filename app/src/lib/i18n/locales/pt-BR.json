@@ -530,6 +530,8 @@
     "viewCard": "Ver cartão"
   },
   "sync": {
+    "newFromPeerToast_one": "1 lançamento novo de outro dispositivo",
+    "newFromPeerToast_other": "{{count}} lançamentos novos de outro dispositivo",
     "syncNow": "Sincronizar agora",
     "unsaved": "alteração não salva",
     "unsaved_plural": "alterações não salvas",

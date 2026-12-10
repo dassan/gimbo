@@ -238,12 +238,18 @@ interface DataStore {
   quadrantesSuggestionFallbackCount: number | null
   dismissQuadrantesSuggestionNotice: () => void
 
+  // M-111: ephemeral (never persisted/synced) count of transactions that arrived from another
+  // device in automatic syncs and haven't been dismissed yet. null = nothing to show.
+  peerNewTransactionsCount: number | null
+  dismissPeerNewTransactionsNotice: () => void
+
   loadData: (data: DataFile) => void
   clearData: () => void
   // CS-15: reads every peer device-*.db newer than the last recorded merge, folds them into
   // the current data via mergeForSync, and persists/republishes if anything changed. No-op when
   // multi-device mode is off. Never throws — failures land in syncStatus: 'error'/'offline'.
-  runPeerSync: () => Promise<void>
+  // M-111: `announceNewTransactions` (automatic syncs only) counts ids that didn't exist locally.
+  runPeerSync: (options?: { announceNewTransactions?: boolean }) => Promise<void>
 
   addAccount: (account: Account) => void
   updateAccount: (account: Account) => void
@@ -318,6 +324,9 @@ export const useDataStore = create<DataStore>((set, get) => ({
   quadrantesSuggestionFallbackCount: null,
   dismissQuadrantesSuggestionNotice: () => set({ quadrantesSuggestionFallbackCount: null }),
 
+  peerNewTransactionsCount: null,
+  dismissPeerNewTransactionsNotice: () => set({ peerNewTransactionsCount: null }),
+
   loadData: (data) => {
     _lastPersisted = data
     set({ data })
@@ -327,7 +336,7 @@ export const useDataStore = create<DataStore>((set, get) => ({
     set({ data: null })
   },
 
-  runPeerSync: async () => {
+  runPeerSync: async (options) => {
     // CS-25: re-entrancy guard — App.tsx's boot-time call and Settings' OAuth-callback call both
     // fire on the same page load (the redirect back to /settings?code=&state=), and App.tsx's own
     // ~2s local-data-load delay was enough time for the OAuth callback to finish connecting Google
@@ -396,7 +405,21 @@ export const useDataStore = create<DataStore>((set, get) => ({
             void pushIfNeeded()
           }
           _lastPersisted = reconciled
-          set({ data: reconciled, syncStatus: 'idle', lastSyncedAt: now() })
+          // M-111: counted against `mergedData` (not `reconciled`) so a transaction the user
+          // created locally during the pull isn't reported as coming from another device.
+          let newFromPeers = 0
+          if (options?.announceNewTransactions) {
+            const knownIds = new Set(data.transactions.map((tx) => tx.id))
+            newFromPeers = mergedData.transactions.filter((tx) => !knownIds.has(tx.id)).length
+          }
+          set((s) => ({
+            data: reconciled,
+            syncStatus: 'idle',
+            lastSyncedAt: now(),
+            ...(newFromPeers > 0 && {
+              peerNewTransactionsCount: (s.peerNewTransactionsCount ?? 0) + newFromPeers,
+            }),
+          }))
         } else if (result.status === 'offline') {
           set({ syncStatus: 'offline' })
         } else {

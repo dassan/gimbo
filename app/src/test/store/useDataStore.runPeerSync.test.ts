@@ -74,7 +74,12 @@ beforeEach(() => {
   applyMutationMock.mockResolvedValue(undefined)
   exportBlobMock.mockResolvedValue(new Blob())
   __resetPersistenceBaselineForTests()
-  useDataStore.setState({ data: null, syncStatus: 'idle', lastSyncedAt: null })
+  useDataStore.setState({
+    data: null,
+    syncStatus: 'idle',
+    lastSyncedAt: null,
+    peerNewTransactionsCount: null,
+  })
   isGoogleConnectedMock.mockReturnValue(true)
   isMultiDeviceEnabledMock.mockReturnValue(false)
 })
@@ -209,5 +214,83 @@ describe('runPeerSync — concurrent invocation (CS-25 regression)', () => {
     await useDataStore.getState().runPeerSync()
 
     expect(pullAndMergeMock).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('runPeerSync — aviso de lançamentos de outro dispositivo (M-111)', () => {
+  function seed() {
+    const known = makeTx({ id: 'known-1' })
+    const initial = makeDataFile({ transactions: [known] })
+    useDataStore.getState().loadData(initial)
+    return { initial, known }
+  }
+
+  it('com announceNewTransactions conta só os ids que não existiam localmente', async () => {
+    const { initial, known } = seed()
+    const merged = {
+      ...initial,
+      transactions: [known, makeTx({ id: 'new-1' }), makeTx({ id: 'new-2' })],
+    } as DataFile
+    pullAndMergeMock.mockResolvedValue({ status: 'merged', peersMerged: 1, data: merged })
+
+    await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
+
+    expect(useDataStore.getState().peerNewTransactionsCount).toBe(2)
+  })
+
+  it('sem ids novos mantém null', async () => {
+    const { initial } = seed()
+    pullAndMergeMock.mockResolvedValue({ status: 'merged', peersMerged: 1, data: initial })
+
+    await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
+
+    expect(useDataStore.getState().peerNewTransactionsCount).toBeNull()
+  })
+
+  it('sync manual (sem argumento) não anuncia, mesmo com ids novos', async () => {
+    const { initial, known } = seed()
+    const merged = { ...initial, transactions: [known, makeTx({ id: 'new-1' })] } as DataFile
+    pullAndMergeMock.mockResolvedValue({ status: 'merged', peersMerged: 1, data: merged })
+
+    await useDataStore.getState().runPeerSync()
+
+    expect(useDataStore.getState().peerNewTransactionsCount).toBeNull()
+  })
+
+  it('acumula entre syncs e dismissPeerNewTransactionsNotice volta para null', async () => {
+    const { initial, known } = seed()
+    const first = {
+      ...initial,
+      transactions: [known, makeTx({ id: 'new-1' }), makeTx({ id: 'new-2' })],
+    } as DataFile
+    pullAndMergeMock.mockResolvedValueOnce({ status: 'merged', peersMerged: 1, data: first })
+    await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
+
+    const known2 = useDataStore.getState().data!
+    const second = {
+      ...known2,
+      transactions: [...known2.transactions, makeTx({ id: 'new-3' })],
+    } as DataFile
+    pullAndMergeMock.mockResolvedValueOnce({ status: 'merged', peersMerged: 1, data: second })
+    await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
+    expect(useDataStore.getState().peerNewTransactionsCount).toBe(3)
+
+    useDataStore.getState().dismissPeerNewTransactionsNotice()
+    expect(useDataStore.getState().peerNewTransactionsCount).toBeNull()
+  })
+
+  it('transação local criada durante o pull não entra na contagem', async () => {
+    const { initial, known } = seed()
+    const merged = { ...initial, transactions: [known, makeTx({ id: 'remote-1' })] } as DataFile
+    pullAndMergeMock.mockImplementation(() => {
+      useDataStore.getState().addTransaction(makeTx({ id: 'local-1' }))
+      return Promise.resolve({ status: 'merged', peersMerged: 1, data: merged })
+    })
+
+    await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
+
+    const ids = useDataStore.getState().data!.transactions.map((t) => t.id)
+    expect(ids).toContain('local-1')
+    expect(useDataStore.getState().peerNewTransactionsCount).toBe(1)
   })
 })

@@ -158,7 +158,7 @@ export default function App() {
           })
           // CS-15: never blocks the boot — the app hydrates from local OPFS first, sync runs
           // after in the background (no-op when multi-device mode is off).
-          void useDataStore.getState().runPeerSync()
+          void useDataStore.getState().runPeerSync({ announceNewTransactions: true })
           // Usability follow-up: keep polling for peer changes while the app stays open —
           // otherwise two machines with long-lived sessions would only ever sync once, at boot.
           startSyncPolling()
