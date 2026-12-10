@@ -10,7 +10,7 @@ const dataFile = JSON.parse(
 
 // M-71 — painel de performance dev-only (lib/perfMonitor.ts, components/PerfPanel.tsx).
 // A ausência total no build de produção já é verificada manualmente via
-// `grep gimbo:perfMonitor dist/assets/*.js` (documentado em plan/MONITORING.md); este spec só
+// `grep gimbo:perfMonitor dist/assets/*.js` (documentado em plan/domain/MONITORING.md); este spec só
 // cobre o comportamento visível em dev, que é o que o webServer deste projeto roda (`npm run dev`).
 
 async function seedSqlite(page: import('@playwright/test').Page, data: Record<string, unknown>) {

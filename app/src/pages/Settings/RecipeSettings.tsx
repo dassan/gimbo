@@ -1,4 +1,4 @@
-// Configurações — subpágina de uma receita (BX-13, plan/BUDGETS.md §5.9.2).
+// Configurações — subpágina de uma receita (BX-13, plan/domain/BUDGETS.md §5.9.2).
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ChevronLeft } from 'lucide-react'
@@ -6,7 +6,7 @@ import { useDataStore } from '@/store/useDataStore'
 import { cn } from '@/lib/utils'
 
 // Só existe uma receita hoje (Quadrantes) — a lista cresce quando uma segunda receita
-// for proposta, sem precisar generalizar o schema (plan/BUDGETS.md §5.9.2).
+// for proposta, sem precisar generalizar o schema (plan/domain/BUDGETS.md §5.9.2).
 const RECIPE_LABEL_KEYS: Record<string, string> = {
   quadrantes: 'budgets.quadrantesLabel',
 }

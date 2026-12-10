@@ -1,10 +1,10 @@
 # Gimbo — Arquitetura Técnica
 
 > Documento de referência técnica completa. Para regras de desenvolvimento, veja `../CLAUDE.md`.
-> Para decisões de cartão de crédito, veja `CREDIT_CARD.md`. Para cenários de sync, veja `SYNC_SCENARIOS.md`.
-> Para o módulo de relatórios, veja `REPORTS.md`. Para o histórico da migração de storage, veja `STORAGE.md`.
-> Para telemetria local e sistema de reporte de bugs, veja `METRICS.md`.
-> Para o protótipo de Caixinhas (budgets), veja `BUDGETS.md`.
+> Regras de domínio em `plan/domain/`: cartão de crédito (`CREDIT_CARD.md`), Saúde Financeira
+> (`FINANCIAL_HEALTH.md`), Caixinhas (`BUDGETS.md`) e monitoramento (`MONITORING.md`).
+> Documentos históricos (cenários de sync, relatórios, migração de storage, telemetria, SPEC) estão
+> em `plan/archive/` — as menções a eles abaixo apontam para lá.
 
 ---
 
@@ -52,16 +52,10 @@ MyFinanceApp/
 │   ├── BACKLOG.md               # Bugs (B-XX), melhorias (M-XX), cartão (CC-XX), relatórios (R-XX)
 │   ├── RULES.md                 # Workflow IA + humano
 │   ├── ARCHITECTURE.md          # Este arquivo
-│   ├── CREDIT_CARD.md           # Decisões e arquitetura do módulo de cartão de crédito
-│   ├── SYNC_SCENARIOS.md        # Cenários de sincronização e recuperação
-│   ├── REPORTS.md               # Épico do módulo analítico avançado (Analytics)
-│   ├── METRICS.md               # Telemetria local e Bug Report System (F-26)
-│   ├── STORAGE.md               # Histórico da decisão JSON/FSA → SQLite/OPFS
-│   ├── NET_WORTH.md             # Handoff de implementação do Patrimônio Líquido (F-24)
-│   └── BUDGETS.md               # Caixinhas (F-30, implementada) — decisões de produto e UX
+│   ├── domain/                  # CREDIT_CARD, FINANCIAL_HEALTH, BUDGETS, MONITORING
+│   └── archive/                 # SPEC, STORAGE, sync, relatórios, telemetria, mockups… (histórico)
 ├── design/
-│   ├── DESIGN.md                 # Sistema de design "Fluid Ledger" (fonte única)
-│   └── *.png                     # Mockups de telas
+│   └── DESIGN.md                 # Sistema de design "Fluid Ledger" (fonte única)
 ├── app/
 │   ├── src/
 │   │   ├── main.tsx              # Entry point (StrictMode + i18n)
@@ -228,7 +222,7 @@ Main Thread
 - **`exportBlob()`**: WAL checkpoint + leitura do arquivo OPFS → `Blob` (usado tanto pelo botão "Exportar" quanto pelo backup automático em pasta local).
 - **`importBlob()`**: fecha DB, escreve bytes no OPFS, remove WAL/journal, reabre e re-executa `runMigrations()`.
 - Em modo `DEV`, o singleton `storage` é exposto em `window.__storage` para os testes E2E (Playwright) semearem o banco via `replaceAll()` antes de cada cenário.
-- **Monitoramento de performance (M-71, dev-only):** cada dispatch do worker mede seu próprio tempo e devolve via `WorkerResponse.perf`; `Alt+Shift+P` abre um painel de debug (`components/PerfPanel.tsx`) com essas métricas. 100% ausente do build de produção. Ver `plan/MONITORING.md`.
+- **Monitoramento de performance (M-71, dev-only):** cada dispatch do worker mede seu próprio tempo e devolve via `WorkerResponse.perf`; `Alt+Shift+P` abre um painel de debug (`components/PerfPanel.tsx`) com essas métricas. 100% ausente do build de produção. Ver `plan/domain/MONITORING.md`.
 
 ### `StorageService` — API pública
 
@@ -496,7 +490,7 @@ type BudgetPeriod =
   | { mode: 'date'; date: string }                    // YYYY-MM-DD
   | { mode: 'range'; start: string; end: string }      // YYYY-MM-DD cada
 
-interface Budget {                // F-30 (Caixinhas) — plan/BUDGETS.md §2
+interface Budget {                // F-30 (Caixinhas) — plan/domain/BUDGETS.md §2
   id: string
   name: string
   emoji: string

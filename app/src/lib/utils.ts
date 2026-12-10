@@ -19,7 +19,7 @@ export function cn(...inputs: ClassValue[]) {
 
 // HE-14: account types that can carry reserveMetadata — liquid, stable cash accounts only.
 // STOCKS/CRYPTO/FOREX are excluded (market volatility, not "ready" cash); ASSET is illiquid
-// and already out of F-29's scope. See plan/FINANCIAL_HEALTH.md §8 D6.
+// and already out of F-29's scope. See plan/domain/FINANCIAL_HEALTH.md §8 D6.
 export const RESERVE_ELIGIBLE_TYPES: AccountType[] = ['RETAIL', 'SAVINGS']
 
 /** Generate a UUID v4. */
@@ -1011,7 +1011,7 @@ export function getMonthlyExpenses(transactions: Transaction[], accounts: Accoun
 // Suggests the denominator of "peso no orçamento" (F-29) from history. This is
 // only a suggestion — the user's own confirmed value always wins and must never
 // be silently recalculated over (workspace.monthlyIncomeOverride, set via the
-// page's pencil — HE-10). See plan/FINANCIAL_HEALTH.md §6 D1.
+// page's pencil — HE-10). See plan/domain/FINANCIAL_HEALTH.md §6 D1.
 
 export interface MonthlyIncomeEstimate {
   /** null when there's no qualified income in the lookback window — caller should prompt manual entry. */
@@ -1095,7 +1095,7 @@ export function deriveMonthlyIncome(
 // delas eram cópia literal uma da outra; as outras três tinham divergido em detalhes que ninguém
 // tinha motivo para notar (ver as duas notas de comportamento abaixo).
 //
-// Unificar não é arrumação: o épico de hidratação (`plan/BOOT_HYDRATION.md`) quer provar que
+// Unificar não é arrumação: o épico de hidratação (`plan/archive/BOOT_HYDRATION.md`) quer provar que
 // `saldo(agregado + janela) === saldo(cofre inteiro)`, e não há o que provar equivalente enquanto
 // a fórmula tiver cinco encarnações. Esta é a única.
 
@@ -1201,7 +1201,7 @@ export function getReserveBalance(transactions: Transaction[], accounts: Account
 // exactly (median, 6-month window, 3-month floor, graceful degradation), but over all
 // EXPENSE transactions instead of qualified INCOME — card installments are intentionally
 // included (they're still due if income stops) and non-recurring expenses aren't filtered
-// out (the median already resists one-off outliers). See plan/FINANCIAL_HEALTH.md §8 D7.
+// out (the median already resists one-off outliers). See plan/domain/FINANCIAL_HEALTH.md §8 D7.
 
 export interface MonthlyCostEstimate {
   /** null when there's no EXPENSE history in the lookback window — caller should prompt manual entry. */
@@ -1247,7 +1247,7 @@ export function deriveMonthlyCost(
 // months, months without data excluded — not counted as zero — 0 months → null so the caller
 // falls back to manual entry), but bucketed by which slot's day-of-month range a transaction
 // falls in, not by the whole month. Only used on the first-ever generation of a recipeSlot
-// (plan/BUDGETS.md §5.9.1) — budgetRecipes.ts decides when to call it; this stays a pure
+// (plan/domain/BUDGETS.md §5.9.1) — budgetRecipes.ts decides when to call it; this stays a pure
 // derivation with no notion of "first generation".
 
 export interface QuadranteTargetSuggestion {
@@ -1330,7 +1330,7 @@ export type BudgetStatus = 'onTrack' | 'warning' | 'exceeded' | 'reached'
  * Sum of every transaction linked to this budget (Transaction.budgetIds) that has actually
  * moved money (isCashRealized — B-15). A linked-but-unrealized transaction (future/unpaid)
  * stays associated but doesn't count yet, avoiding a false sense of progress before the cash
- * moves (plan/BUDGETS.md §6.1 P-6). Each installment counts individually the moment it's
+ * moves (plan/domain/BUDGETS.md §6.1 P-6). Each installment counts individually the moment it's
  * paid — it's already its own Transaction row with its own date/amount (P-7), no extra
  * grouping logic needed.
  */
@@ -1343,7 +1343,7 @@ export function budgetCurrent(budget: Budget, transactions: Transaction[]): numb
 /**
  * Difference between current and target, oriented so that positive always means "slack":
  * leftover budget on an expense caixinha, or amount past the goal on an income one
- * (plan/BUDGETS.md §5.3).
+ * (plan/domain/BUDGETS.md §5.3).
  */
 export function budgetDelta(budget: Budget, transactions: Transaction[]): number {
   const current = budgetCurrent(budget, transactions)
@@ -1358,7 +1358,7 @@ export function budgetProgress(budget: Budget, transactions: Transaction[]): num
 
 /**
  * Despesa: a meta é um teto — passar de 100% é ruim. Receita: a meta é um piso — chegar a
- * 100% é o objetivo, por isso só existe "em andamento"/"atingida" (plan/BUDGETS.md §2).
+ * 100% é o objetivo, por isso só existe "em andamento"/"atingida" (plan/domain/BUDGETS.md §2).
  */
 export function getBudgetStatus(budget: Budget, transactions: Transaction[]): BudgetStatus {
   const p = budgetProgress(budget, transactions)

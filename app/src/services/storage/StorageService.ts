@@ -463,7 +463,7 @@ export class StorageService {
 
   /**
    * Mede o custo de ler `transactions` variando **colunas** (1, 9, 20) e **anos** (tabela inteira
-   * vs. janela de 2 anos), para decidir se o épico de hidratação (`plan/BOOT_HYDRATION.md`) deve
+   * vs. janela de 2 anos), para decidir se o épico de hidratação (`plan/archive/BOOT_HYDRATION.md`) deve
    * podar coluna, podar ano, ou os dois.
    *
    * Devolve as duas metades separadas, porque elas têm remédios diferentes e uma esconde a outra

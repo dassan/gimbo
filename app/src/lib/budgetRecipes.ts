@@ -1,4 +1,4 @@
-// F-30/BX-07/BX-08 — Receita "Quadrantes" (plan/BUDGETS.md §5.6).
+// F-30/BX-07/BX-08 — Receita "Quadrantes" (plan/domain/BUDGETS.md §5.6).
 //
 // Uma "receita" gera e mantém um lote de caixinhas automaticamente; Quadrantes é a única
 // receita da v1 (hardcoded, não um framework). Este módulo concentra a lógica pura —
@@ -48,7 +48,7 @@ export interface QuadrantesRecipeResult {
  * associação automática (BX-08) continua responsabilidade de `findQuadranteForDate`, disparada
  * só na criação/edição de cada lançamento.
  *
- * `inferFromHistory` (BX-12, plan/BUDGETS.md §5.9.1): quando ligado, a meta de um slot que está
+ * `inferFromHistory` (BX-12, plan/domain/BUDGETS.md §5.9.1): quando ligado, a meta de um slot que está
  * sendo gerado pela **primeira vez de verdade** (nenhuma instância anterior, `lastInstance`
  * undefined) vira uma sugestão — mediana dos últimos 6 meses de despesas realizadas nesse slot
  * (suggestQuadranteTarget) — em vez do 0 fixo de sempre. Nunca se aplica quando já existe
@@ -138,7 +138,7 @@ export interface QuadrantesSuggestionRefreshResult {
 }
 
 /**
- * BX-12 (revisão, plan/BUDGETS.md §5.9.1) — recalcula na hora as caixinhas Quadrantes **ativas**
+ * BX-12 (revisão, plan/domain/BUDGETS.md §5.9.1) — recalcula na hora as caixinhas Quadrantes **ativas**
  * cujo `targetSource` ainda não é `'manual'` (nunca confirmadas por um humano). Disparada só pelo
  * momento em que o usuário liga "Sugerir meta pelo histórico" em `RecipeSettings.tsx` — nunca pela
  * virada de mês (que continua herança pura, `applyQuadrantesRecipe` acima) — então não é meta

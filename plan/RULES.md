@@ -22,8 +22,10 @@ raiz/
 │       └── audit.yml       # auditoria semanal de dependências
 ├── plan/
 │   ├── PRD.md              # requisitos e decisões de produto
-│   ├── SPEC.md             # especificação técnica
-│   └── BACKLOG.md          # bugs e melhorias priorizados
+│   ├── ARCHITECTURE.md     # referência técnica
+│   ├── BACKLOG.md          # bugs e melhorias priorizados
+│   ├── domain/             # regras de domínio ainda implementadas pelo código
+│   └── archive/            # documentos que já cumpriram sua função (histórico)
 ├── app/                    # código da aplicação
 │   ├── src/
 │   ├── e2e/
@@ -31,7 +33,7 @@ raiz/
 └── CLAUDE.md               # instruções permanentes para a IA
 ```
 
-**Regra:** `plan/` é o cérebro do projeto. Tudo que a IA e o humano precisam saber para tomar decisões está lá.
+**Regra:** `plan/` é o cérebro do projeto. Tudo que a IA e o humano precisam saber para tomar decisões está lá — exceto `plan/archive/`, que é histórico e não normativo.
 
 ---
 

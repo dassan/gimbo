@@ -407,7 +407,7 @@ describe('loanMetadata handling (HE-06)', () => {
   })
 
   // HE-06: the agreed update path for outstandingBalance is direct edit via updateAccount
-  // (no separate Valuation-style history mechanism in v1 — see plan/FINANCIAL_HEALTH.md §D5).
+  // (no separate Valuation-style history mechanism in v1 — see plan/domain/FINANCIAL_HEALTH.md §D5).
   it('updateAccount with LOAN type updates loanMetadata (manual outstandingBalance edit)', () => {
     const loanAccount = makeAccount({ id: 'acc-loan', type: 'LOAN', loanMetadata: loanMeta })
     useDataStore.setState({ data: makeDataFile({ accounts: [loanAccount] }) })
