@@ -82,7 +82,7 @@ Dois query parameters funcionam ao rodar `npm run dev` (viram no-op em builds de
 
 | URL | Efeito |
 |-----|--------|
-| `http://localhost:5173/?devSeed` | Apaga o banco local e carrega o dataset sintético de seed (`public/dev/seed.json`). Cai no dashboard. |
+| `http://localhost:5173/?devSeed` | Apaga o banco local e carrega o dataset sintético do Demo Mode (`src/assets/demo-data.json`). Cai no dashboard. |
 | `http://localhost:5173/?devReset` | Apaga o banco local, limpa as preferências de workspace e qualquer pasta de backup configurada, e redireciona para o Onboarding. |
 
 Depois da ação, o parâmetro é removido da URL via `history.replaceState`.

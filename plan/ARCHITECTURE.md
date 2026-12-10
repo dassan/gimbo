@@ -184,7 +184,7 @@ init() (useEffect on mount):
   3. isDemoMode()?           — se true, carrega lib/demo.ts → loadDemoData() e retorna
                                 (mutações tornam-se no-op; ver F-25)
   4. [apenas em DEV] parâmetros de URL:
-       ?devSeed   — busca public/dev/seed.json, valida, grava via storage.replaceAll(),
+       ?devSeed   — carrega src/assets/demo-data.json (loadDemoData), valida, grava via storage.replaceAll(),
                      limpa o parâmetro da URL
        ?devReset  — limpa storage SQLite + localStorage + handle de backup, limpa a URL
   5. storage.loadDataFile()  — lê o SQLite (OPFS) → DataFile | null
