@@ -21,6 +21,7 @@ import WelcomeModal from '@/components/WelcomeModal'
 import GlobalSearchModal from '@/components/GlobalSearchModal'
 import PerfPanel from '@/components/PerfPanel'
 import Toast from '@/components/Toast'
+import PeerSyncToast from '@/components/PeerSyncToast'
 import type { Transaction } from '@/types'
 
 export interface AppLayoutContext {
@@ -228,6 +229,8 @@ export default function AppLayout() {
           onDismiss={dismissQuadrantesSuggestionNotice}
         />
       )}
+
+      <PeerSyncToast />
 
       {/* max-sm: compensate for the full nav height (h-16 = 4rem + device safe area).
           On desktop (sm+) the bottom nav is hidden, so no padding needed. */}

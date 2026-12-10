@@ -530,6 +530,8 @@
     "viewCard": "View card"
   },
   "sync": {
+    "newFromPeerToast_one": "1 new transaction from another device",
+    "newFromPeerToast_other": "{{count}} new transactions from another device",
     "syncNow": "Sync now",
     "unsaved": "unsaved change",
     "unsaved_plural": "unsaved changes",
