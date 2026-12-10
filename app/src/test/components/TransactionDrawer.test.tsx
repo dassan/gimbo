@@ -61,9 +61,24 @@ const testTransaction: Transaction = {
 
 // ─── Setup ────────────────────────────────────────────────────────────────────
 
+// Os testes espionam as ações no objeto de getState(); o setState do Zustand copia essas
+// propriedades para os estados seguintes, então o mock vazaria para os testes que usam o store real
+// (vi.restoreAllMocks() só restaura o objeto original, não as cópias). Repõe as ações reais.
+const _realActions = (() => {
+  const s = useDataStore.getState()
+  return {
+    addTransaction: s.addTransaction,
+    updateTransaction: s.updateTransaction,
+    updateTransactionAndFollowing: s.updateTransactionAndFollowing,
+    deleteTransaction: s.deleteTransaction,
+    deleteInstallmentGroup: s.deleteInstallmentGroup,
+  }
+})()
+
 beforeEach(() => {
   translationCalls.length = 0
   useDataStore.setState({
+    ..._realActions,
     data: makeDataFile({ accounts: [testAccount], categories: [testCategory] }),
   })
 })
