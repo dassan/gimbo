@@ -37,7 +37,7 @@ export interface Settings {
   fileCreatedAt: string // ISO 8601
   fileUpdatedAt: string // ISO 8601
   auditLogRetentionLimit: number | null // null = unlimited (opt-in); default 200
-  quadrantesEnabled: boolean // F-30/BX-07: opt-in "Quadrantes" recipe (plan/BUDGETS.md §5.6); default false
+  quadrantesEnabled: boolean // F-30/BX-07: opt-in "Quadrantes" recipe (plan/domain/BUDGETS.md §5.6); default false
   quadrantesInferFromHistory: boolean // F-30/BX-12: opt-in "sugerir meta pelo histórico" (§5.9.1); default false
 }
 
@@ -59,7 +59,7 @@ export interface LoanMetadata {
 
 // HE-14: marks a RETAIL/SAVINGS account as part of the user's emergency reserve. An object
 // (not a boolean) by design — presence is the signal; no required fields in v1 (the target
-// in months stays global, RESERVE_TARGET_MONTHS). See plan/FINANCIAL_HEALTH.md §8 D6/D8.
+// in months stays global, RESERVE_TARGET_MONTHS). See plan/domain/FINANCIAL_HEALTH.md §8 D6/D8.
 export type ReserveMetadata = Record<string, never>
 
 export interface Account {
@@ -166,10 +166,10 @@ export interface SavedPeriod {
 }
 
 // F-30 (Caixinhas): despesa = target is a ceiling; receita = target is a floor. See
-// plan/BUDGETS.md §2 "Semântica do tipo".
+// plan/domain/BUDGETS.md §2 "Semântica do tipo".
 export type BudgetKind = 'expense' | 'income'
 
-// A single target date, or a closed [start, end] range. See plan/BUDGETS.md §2.
+// A single target date, or a closed [start, end] range. See plan/domain/BUDGETS.md §2.
 export type BudgetPeriod =
   | { mode: 'date'; date: string } // "YYYY-MM-DD"
   | { mode: 'range'; start: string; end: string } // "YYYY-MM-DD" each
@@ -183,14 +183,14 @@ export interface Budget {
   target: number
   period: BudgetPeriod
   archivedAt?: string // ISO 8601 — absent = active. Set automatically (Quadrantes recipe) or by the
-  // user (manual "Arquivar"). Visibility state only — linked transactions are untouched (plan/BUDGETS.md §5.8)
-  recipeSlug?: string // 'quadrantes' — absent for manual budgets (plan/BUDGETS.md §5.6)
+  // user (manual "Arquivar"). Visibility state only — linked transactions are untouched (plan/domain/BUDGETS.md §5.8)
+  recipeSlug?: string // 'quadrantes' — absent for manual budgets (plan/domain/BUDGETS.md §5.6)
   recipeSlot?: number // 1-4 — only set alongside recipeSlug, identifies which slot in the monthly batch
   updatedAt?: string // ISO 8601 — last-write-wins timestamp for the cloud-sync merge engine (CS-04)
   createdAt?: string // ISO 8601 — when the caixinha was created, distinct from updatedAt (drives the "Criação" sort, BX-06/U-3)
   // F-30/BX-12: only meaningful alongside recipeSlug — 'auto' = target came from the recipe
   // (herança or a history suggestion), never touched by a human; 'manual' = the user edited the
-  // target directly, which locks the slot out of any future auto-recompute (plan/BUDGETS.md §5.9.1)
+  // target directly, which locks the slot out of any future auto-recompute (plan/domain/BUDGETS.md §5.9.1)
   targetSource?: 'auto' | 'manual'
 }
 

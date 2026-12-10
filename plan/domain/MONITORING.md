@@ -115,7 +115,7 @@ Deve retornar `0` em todos os arquivos — mesmo padrão de verificação já us
 Prometheus é *pull-based* — precisa de um processo servidor rodando um endpoint `/metrics` para
 ser raspado. O Gimbo não tem servidor em nenhuma fase (`CLAUDE.md`: "sem servidor, sem nuvem").
 Inventar um processo só para hospedar métricas contradiz o princípio central do projeto, e um
-Pushgateway remoto reintroduziria exatamente o "telemetria sai do device" que `plan/METRICS.md`
+Pushgateway remoto reintroduziria exatamente o "telemetria sai do device" que `plan/archive/METRICS.md`
 já rejeitou para o Bug Report System (F-26) — `❌ Google Analytics/Mixpanel`,
 `⚠️ Umami — exige infraestrutura`. Grafana só faz sentido em cima de uma fonte de dados desse
 tipo, então a objeção cai em cascata. O painel local + `performance.now()`/User Timing API

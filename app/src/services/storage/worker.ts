@@ -370,7 +370,7 @@ async function runMigrationsOn(dbPtr: number): Promise<void> {
   // `arrayBuffer()`, três operações assíncronas por página de 4KB. E em `delete` toda transação
   // cria, escreve e apaga um arquivo de journal no OPFS, pela mesma VFS cara.
   //
-  // Medido no cofre real (26.576 transações, `plan/MONITORING.md`): leitura completa 1.974ms →
+  // Medido no cofre real (26.576 transações, `plan/domain/MONITORING.md`): leitura completa 1.974ms →
   // 770ms, e update de uma linha 24,3ms → 0,4ms. Custo aceito: uma segunda aba não consegue abrir
   // o mesmo cofre — tratado em `lib/vaultOwnership.ts`, com aviso e opção de assumir o controle.
   await sqlite3.run(dbPtr, 'PRAGMA journal_mode=WAL')

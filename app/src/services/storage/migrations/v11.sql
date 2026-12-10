@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS budgets (
   period_date  TEXT,                   -- period_mode = 'date'
   period_start TEXT,                   -- period_mode = 'range'
   period_end   TEXT,                   -- period_mode = 'range'
-  archived_at  TEXT,                   -- NULL = active (plan/BUDGETS.md §5.8)
+  archived_at  TEXT,                   -- NULL = active (plan/domain/BUDGETS.md §5.8)
   recipe_slug  TEXT,                   -- 'quadrantes'; NULL for manual budgets
   recipe_slot  INTEGER,                -- 1-4; only set alongside recipe_slug
   created_at   TEXT NOT NULL,

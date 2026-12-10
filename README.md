@@ -82,7 +82,7 @@ Dois query parameters funcionam ao rodar `npm run dev` (viram no-op em builds de
 
 | URL | Efeito |
 |-----|--------|
-| `http://localhost:5173/?devSeed` | Apaga o banco local e carrega o dataset sintético de seed (`public/dev/seed.json`). Cai no dashboard. |
+| `http://localhost:5173/?devSeed` | Apaga o banco local e carrega o dataset sintético do Demo Mode (`src/assets/demo-data.json`). Cai no dashboard. |
 | `http://localhost:5173/?devReset` | Apaga o banco local, limpa as preferências de workspace e qualquer pasta de backup configurada, e redireciona para o Onboarding. |
 
 Depois da ação, o parâmetro é removido da URL via `history.replaceState`.
@@ -167,16 +167,11 @@ gimbo/
 │   ├── PRD.md              # Requisitos de produto (features F-1 a F-30)
 │   ├── ARCHITECTURE.md     # Stack, modelo de dados, arquitetura de persistência
 │   ├── BACKLOG.md          # Bugs (B-XX), melhorias (M-XX), cartão (CC-XX), relatórios (R-XX), backup (BK-XX), sync (CS-XX), caixinhas (BX-XX)
-│   ├── REPORTS.md          # Épico do módulo analítico (Categorias/CashFlow/Contas/Tags/Faturas)
-│   ├── CREDIT_CARD.md      # Decisões e arquitetura do módulo de cartão de crédito
-│   ├── FINANCIAL_HEALTH.md # Decisões de produto da tela de Saúde Financeira
-│   ├── BUDGETS.md          # Decisões de produto/UX das Caixinhas
-│   ├── METRICS.md          # Telemetria local e Bug Report System
-│   ├── SYNC_SCENARIOS.md   # Cenários de sincronização e recuperação
-│   └── RULES.md            # Workflow de desenvolvimento IA + humano
+│   ├── RULES.md            # Workflow de desenvolvimento IA + humano
+│   ├── domain/             # Regras de domínio: cartão, Saúde Financeira, Caixinhas, monitoramento
+│   └── archive/            # Especificações e propostas já concluídas (histórico, não normativo)
 ├── design/
-│   ├── DESIGN.md            # Sistema de design "Fluid Ledger" (fonte única)
-│   └── *.png                # Mockups de telas
+│   └── DESIGN.md            # Sistema de design "Fluid Ledger" (fonte única)
 └── app/
     ├── src/
     │   ├── App.tsx              # Startup, hidratação, route guard, error boundary

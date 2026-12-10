@@ -207,7 +207,7 @@ function shiftFollowerDate(
 
 // BX-08: só reavalia o vínculo automático quando a *data* de fato muda — uma edição que não
 // mexe na data não reaciona a regra, e não reimpõe um vínculo que o usuário removeu
-// manualmente pelo picker (plan/BUDGETS.md §5.6).
+// manualmente pelo picker (plan/domain/BUDGETS.md §5.6).
 function relinkQuadranteOnDateChange(
   prev: Transaction,
   next: Transaction,
@@ -1018,7 +1018,7 @@ export const useDataStore = create<DataStore>((set, get) => ({
             const prev = d.budgets[i]
             // BX-12 (revisão): editar a meta de uma caixinha de receita à mão trava a cadeia de
             // herança em 'manual' — nenhum recálculo por histórico futuro mexe mais nesse slot,
-            // mesmo religando a flag depois (plan/BUDGETS.md §5.9.1).
+            // mesmo religando a flag depois (plan/domain/BUDGETS.md §5.9.1).
             const targetSource: Budget['targetSource'] =
               budget.recipeSlug && budget.target !== prev.target ? 'manual' : budget.targetSource
             d.budgets[i] = { ...budget, targetSource, updatedAt: now() }

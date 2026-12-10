@@ -189,7 +189,7 @@ parênteses na frase do percentual.
 Sem segundo modal empilhado: a confirmação substitui o link no próprio rodapé (ver §3).
 
 ### 5.6 Caixinhas são o primitivo; "receitas" geram lotes de caixinhas automaticamente
-Decisão de arquitetura (2026-08-05, ver `plan/FINANCIAL_PLAN.md` para o contexto do método DSM de
+Decisão de arquitetura (2026-08-05, ver `plan/archive/FINANCIAL_PLAN.md` para o contexto do método DSM de
 Eduardo Amuri que motivou essa análise): **Caixinha continua sendo a única entidade de dados**
 (nome, meta, período, lançamentos vinculados). Funcionalidades do método DSM que pareciam exigir
 modelos próprios (ex.: os "Quadrantes") são implementadas como **receitas** — módulos opt-in,

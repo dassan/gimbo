@@ -4,7 +4,6 @@ import i18n from '@/lib/i18n'
 import { useWorkspaceStore } from '@/store/useWorkspaceStore'
 import { useDataStore } from '@/store/useDataStore'
 import { storage } from '@/services/storage'
-import { validateDataFile } from '@/lib/storage/schema'
 import { isDemoMode, loadDemoData } from '@/lib/demo'
 import { clearBackupDirHandle } from '@/lib/backupDir'
 import { startSyncPolling } from '@/lib/cloudSync/syncScheduler'
@@ -104,8 +103,9 @@ export default function App() {
         if (import.meta.env.DEV) {
           const params = new URLSearchParams(window.location.search)
           if (params.has('devSeed')) {
-            const res = await fetch('/dev/seed.json')
-            const data = validateDataFile((await res.json()) as unknown)
+            // Mesmo dataset sintético do Demo Mode (`assets/demo-data.json`) — antes vinha de
+            // `public/dev/seed.json`, cópia que envelhecia sozinha e ia parar no build de produção.
+            const data = await loadDemoData()
             await storage.replaceAll(data)
             window.history.replaceState(null, '', window.location.pathname)
             loadData(data)

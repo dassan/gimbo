@@ -261,7 +261,7 @@ const APP_SECTIONS: { key: Section; icon: React.ReactNode; labelKey: string }[] 
 const ALL_SECTIONS = [...ROUTINE_SECTIONS, ...WEALTH_SECTIONS, ...APP_SECTIONS]
 const SECTION_KEYS: Section[] = ALL_SECTIONS.map((s) => s.key)
 
-// F-30/BX-13: lista de receitas (plan/BUDGETS.md §5.9.2) — hoje 1 item; a engrenagem só
+// F-30/BX-13: lista de receitas (plan/domain/BUDGETS.md §5.9.2) — hoje 1 item; a engrenagem só
 // aparece quando a receita tem configuração real por trás (hasConfig).
 const RECIPES: { slug: string; labelKey: string; hintKey: string; hasConfig: boolean }[] = [
   {
@@ -1334,7 +1334,7 @@ export default function Settings() {
                   </SettingRow>
 
                   {/* F-30/BX-13: lista de receitas — hoje 1 item (Quadrantes), já iterando
-                      sobre um array em vez de JSX fixo (plan/BUDGETS.md §5.9.2) */}
+                      sobre um array em vez de JSX fixo (plan/domain/BUDGETS.md §5.9.2) */}
                   {RECIPES.map((recipe) => (
                     <div key={recipe.slug} className="rounded-2xl bg-surface-container px-5 py-4">
                       <div className="flex items-center justify-between gap-3">

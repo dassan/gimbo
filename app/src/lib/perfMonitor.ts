@@ -2,7 +2,7 @@ import { trackPerformance } from '@/lib/telemetry'
 
 /**
  * Camada dev-only sobre trackPerformance() — telemetry.ts fica sempre ativo (alimenta o Bug
- * Report System em produção) e não pode depender deste toggle. Ver plan/MONITORING.md.
+ * Report System em produção) e não pode depender deste toggle. Ver plan/domain/MONITORING.md.
  */
 
 const STORAGE_KEY = 'gimbo:perfMonitor'

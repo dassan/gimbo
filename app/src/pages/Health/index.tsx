@@ -137,7 +137,7 @@ export default function Health() {
   }
 
   // Confidence label rendered on the card itself (not just the input) — otherwise the
-  // user reads a derived % as absolute truth (falsa precisão). See FINANCIAL_HEALTH.md §6 D1.
+  // user reads a derived % as absolute truth (falsa precisão). See plan/domain/FINANCIAL_HEALTH.md §6 D1.
   let incomeConfidenceLabel: string | null = null
   if (incomeOverride !== undefined) {
     incomeConfidenceLabel = t('health.confirmedByYou')
