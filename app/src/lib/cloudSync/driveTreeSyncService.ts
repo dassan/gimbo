@@ -368,7 +368,7 @@ async function mergeOnePeer(manifestFile: DriveFile, current: DataFile): Promise
         ...light,
         user: base.user,
         settings: { ...base.settings, fileUpdatedAt: light.fileUpdatedAt },
-      } as SyncManifest
+      }
       trackSyncBytes('sync.drive.manifestFromProperties', 1)
     } else {
       const bytes = await downloadFileById(manifestFile.id)

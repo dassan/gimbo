@@ -203,7 +203,7 @@ export default function NetWorth() {
         totalCreditLiabilities: 0,
         totalLoanLiabilities: 0,
         totalInstallmentLiabilities: 0,
-        assetBalances: {} as Record<string, number>,
+        assetBalances: {},
         totalAssets: 0,
         totalLiabilities: 0,
         netWorth: 0,

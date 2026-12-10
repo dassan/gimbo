@@ -1096,19 +1096,16 @@ const testTag1 = { id: 'tag-1', name: 'urgente', color: '#FF0000' }
 const testTag2 = { id: 'tag-2', name: 'trabalho', color: '#00FF00' }
 
 function mockMobileViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        dispatchEvent: () => false,
-      }) as unknown as MediaQueryList
-  )
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }))
 }
 
 describe('TransactionDrawer — Tags dropdown', () => {

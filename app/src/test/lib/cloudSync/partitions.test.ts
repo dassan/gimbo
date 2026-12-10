@@ -51,7 +51,7 @@ function makeTx(overrides: Partial<Transaction> = {}): Transaction {
     updatedAt: '2026-03-10T10:00:00.000Z',
     createdAt: '2026-03-10T09:00:00.000Z',
     ...overrides,
-  } as Transaction
+  }
 }
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -76,7 +76,7 @@ function makeManifest(overrides: Partial<SyncManifest> = {}): SyncManifest {
     settings: SETTINGS,
     partitions: {},
     ...overrides,
-  } as SyncManifest
+  }
 }
 
 // ─── Nomes de arquivo ─────────────────────────────────────────────────────────
@@ -302,10 +302,7 @@ describe('verifyPartition', () => {
 describe('assemblePeerDataFile', () => {
   it('deixa vazias as partições não baixadas e preenche as que vieram', () => {
     const rows = [makeTx()]
-    const peer = assemblePeerDataFile(
-      makeManifest(),
-      new Map([['transactions:2026', rows as unknown[]]])
-    )
+    const peer = assemblePeerDataFile(makeManifest(), new Map([['transactions:2026', rows]]))
 
     expect(peer.transactions).toHaveLength(1)
     expect(peer.accounts).toEqual([])
@@ -320,8 +317,8 @@ describe('assemblePeerDataFile', () => {
     const peer = assemblePeerDataFile(
       makeManifest(),
       new Map([
-        ['transactions:2025', y2025 as unknown[]],
-        ['transactions:2026', y2026 as unknown[]],
+        ['transactions:2025', y2025],
+        ['transactions:2026', y2026],
       ])
     )
 

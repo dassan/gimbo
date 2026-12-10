@@ -76,7 +76,7 @@ function makeTx(overrides: Partial<Transaction> = {}): Transaction {
     updatedAt: '2026-03-10T10:00:00.000Z',
     createdAt: '2026-03-10T09:00:00.000Z',
     ...overrides,
-  } as Transaction
+  }
 }
 
 const ACCOUNT = {

@@ -96,7 +96,7 @@ describe('runPeerSync — local edit during pull (race regression)', () => {
     })
     // What pullAndMerge already persisted: merged against the *stale* pre-edit snapshot it
     // started from, so it never saw the local edit below.
-    const mergedFromPeer = { ...initial, transactions: [remoteTx] } as DataFile
+    const mergedFromPeer = { ...initial, transactions: [remoteTx] }
 
     pullAndMergeMock.mockImplementation(() => {
       // Simulate a mutation landing after runPeerSync's initial get().data snapshot but before
@@ -138,7 +138,7 @@ describe('runPeerSync — local edit during pull (race regression)', () => {
     useDataStore.getState().loadData(initial)
 
     const remoteTx = makeTx({ id: 'remote-1' })
-    const fresh = { ...initial, transactions: [remoteTx] } as DataFile
+    const fresh = { ...initial, transactions: [remoteTx] }
     pullAndMergeMock.mockResolvedValue({ status: 'merged', peersMerged: 1, data: fresh })
 
     await useDataStore.getState().runPeerSync()
@@ -161,7 +161,7 @@ describe('runPeerSync — local edit during pull (race regression)', () => {
     useDataStore.getState().loadData(initial)
 
     const remoteTx = makeTx({ id: 'remote-1' })
-    const fresh = { ...initial, transactions: [remoteTx] } as DataFile
+    const fresh = { ...initial, transactions: [remoteTx] }
     pullAndMergeMock.mockImplementation(() => {
       // Same content, same fileUpdatedAt, but a brand-new object — not a real edit.
       useDataStore.getState().loadData({ ...initial })
@@ -230,7 +230,7 @@ describe('runPeerSync — aviso de lançamentos de outro dispositivo (M-111)', (
     const merged = {
       ...initial,
       transactions: [known, makeTx({ id: 'new-1' }), makeTx({ id: 'new-2' })],
-    } as DataFile
+    }
     pullAndMergeMock.mockResolvedValue({ status: 'merged', peersMerged: 1, data: merged })
 
     await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
@@ -249,7 +249,7 @@ describe('runPeerSync — aviso de lançamentos de outro dispositivo (M-111)', (
 
   it('sync manual (sem argumento) não anuncia, mesmo com ids novos', async () => {
     const { initial, known } = seed()
-    const merged = { ...initial, transactions: [known, makeTx({ id: 'new-1' })] } as DataFile
+    const merged = { ...initial, transactions: [known, makeTx({ id: 'new-1' })] }
     pullAndMergeMock.mockResolvedValue({ status: 'merged', peersMerged: 1, data: merged })
 
     await useDataStore.getState().runPeerSync()
@@ -262,7 +262,7 @@ describe('runPeerSync — aviso de lançamentos de outro dispositivo (M-111)', (
     const first = {
       ...initial,
       transactions: [known, makeTx({ id: 'new-1' }), makeTx({ id: 'new-2' })],
-    } as DataFile
+    }
     pullAndMergeMock.mockResolvedValueOnce({ status: 'merged', peersMerged: 1, data: first })
     await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
 
@@ -270,7 +270,7 @@ describe('runPeerSync — aviso de lançamentos de outro dispositivo (M-111)', (
     const second = {
       ...known2,
       transactions: [...known2.transactions, makeTx({ id: 'new-3' })],
-    } as DataFile
+    }
     pullAndMergeMock.mockResolvedValueOnce({ status: 'merged', peersMerged: 1, data: second })
     await useDataStore.getState().runPeerSync({ announceNewTransactions: true })
     expect(useDataStore.getState().peerNewTransactionsCount).toBe(3)
@@ -281,7 +281,7 @@ describe('runPeerSync — aviso de lançamentos de outro dispositivo (M-111)', (
 
   it('transação local criada durante o pull não entra na contagem', async () => {
     const { initial, known } = seed()
-    const merged = { ...initial, transactions: [known, makeTx({ id: 'remote-1' })] } as DataFile
+    const merged = { ...initial, transactions: [known, makeTx({ id: 'remote-1' })] }
     pullAndMergeMock.mockImplementation(() => {
       useDataStore.getState().addTransaction(makeTx({ id: 'local-1' }))
       return Promise.resolve({ status: 'merged', peersMerged: 1, data: merged })

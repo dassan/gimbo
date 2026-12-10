@@ -34,11 +34,11 @@ function mockFetchOk(body: unknown) {
   return vi.fn().mockResolvedValue({
     ok: true,
     json: () => Promise.resolve(body),
-  } as Response)
+  })
 }
 
 function mockFetchFail() {
-  return vi.fn().mockResolvedValue({ ok: false, json: () => Promise.resolve({}) } as Response)
+  return vi.fn().mockResolvedValue({ ok: false, json: () => Promise.resolve({}) })
 }
 
 function makeIdToken(email: string): string {
@@ -334,7 +334,7 @@ describe('SEC-04 — onde os tokens ficam', () => {
 
   it('revokeGoogleAuth apaga o segredo do cofre', async () => {
     await connect()
-    global.fetch = vi.fn().mockResolvedValue({ ok: true } as Response)
+    global.fetch = vi.fn().mockResolvedValue({ ok: true })
 
     await revokeGoogleAuth()
     expect(secretVault.get('google_refresh_token')).toBeUndefined()

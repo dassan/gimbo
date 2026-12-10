@@ -226,19 +226,16 @@ describe('DatePicker — M-47', () => {
 // ─── dassan/ui-adjustments: mobile bottom sheet (replaces the old native-picker fallback) ────
 
 function mockMobileViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        dispatchEvent: () => false,
-      }) as unknown as MediaQueryList
-  )
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }))
 }
 
 describe('DatePicker — mobile bottom sheet (dassan/ui-adjustments)', () => {
