@@ -1,9 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { runPeerSyncMock } = vi.hoisted(() => ({ runPeerSyncMock: vi.fn() }))
+const { runPeerSyncMock, storeState } = vi.hoisted(() => ({
+  runPeerSyncMock: vi.fn(),
+  storeState: { lastSyncedAt: null as string | null },
+}))
 
 vi.mock('@/store/useDataStore', () => ({
-  useDataStore: { getState: () => ({ runPeerSync: runPeerSyncMock }) },
+  useDataStore: {
+    getState: () => ({ runPeerSync: runPeerSyncMock, lastSyncedAt: storeState.lastSyncedAt }),
+  },
 }))
 
 const { isMultiDeviceEnabledMock, getSyncPollIntervalMinutesMock } = vi.hoisted(() => ({
@@ -33,6 +38,7 @@ beforeEach(() => {
   isGoogleConnectedMock.mockReset().mockReturnValue(false)
   getSyncPollIntervalMinutesMock.mockReset().mockReturnValue(60)
   setVisibility('visible')
+  storeState.lastSyncedAt = null
 })
 
 afterEach(() => {
@@ -90,6 +96,94 @@ describe('syncScheduler', () => {
     rescheduleSyncPolling()
 
     await vi.advanceTimersByTimeAsync(10 * 60_000)
+    expect(runPeerSyncMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('passes announceNewTransactions on the polling tick', async () => {
+    startSyncPolling()
+    await vi.advanceTimersByTimeAsync(60 * 60_000)
+    expect(runPeerSyncMock).toHaveBeenCalledWith({ announceNewTransactions: true })
+  })
+})
+
+describe('syncScheduler — retorno ao app (M-111)', () => {
+  const fire = {
+    focus: () => window.dispatchEvent(new Event('focus')),
+    online: () => window.dispatchEvent(new Event('online')),
+    visibilitychange: () => document.dispatchEvent(new Event('visibilitychange')),
+  }
+  const agoMs = (ms: number) => new Date(Date.now() - ms).toISOString()
+
+  it.each(['focus', 'online', 'visibilitychange'] as const)(
+    '%s dentro da janela de 5 min não sincroniza',
+    (evt) => {
+      storeState.lastSyncedAt = agoMs(4 * 60_000)
+      startSyncPolling()
+      fire[evt]()
+      expect(runPeerSyncMock).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(['focus', 'online', 'visibilitychange'] as const)(
+    '%s com último sync há 5 min ou mais sincroniza uma vez',
+    (evt) => {
+      storeState.lastSyncedAt = agoMs(5 * 60_000)
+      startSyncPolling()
+      fire[evt]()
+      expect(runPeerSyncMock).toHaveBeenCalledTimes(1)
+      expect(runPeerSyncMock).toHaveBeenCalledWith({ announceNewTransactions: true })
+    }
+  )
+
+  it('lastSyncedAt nulo sincroniza', () => {
+    startSyncPolling()
+    fire.focus()
+    expect(runPeerSyncMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('rajada de eventos com o sync pendente gera uma única chamada', async () => {
+    let resolve!: () => void
+    runPeerSyncMock.mockReturnValue(new Promise<void>((r) => (resolve = r)))
+    startSyncPolling()
+    fire.visibilitychange()
+    fire.focus()
+    fire.online()
+    expect(runPeerSyncMock).toHaveBeenCalledTimes(1)
+    resolve()
+    await vi.advanceTimersByTimeAsync(0)
+    fire.focus()
+    expect(runPeerSyncMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('não sincroniza com a aba oculta', () => {
+    setVisibility('hidden')
+    startSyncPolling()
+    fire.visibilitychange()
+    fire.focus()
+    fire.online()
+    expect(runPeerSyncMock).not.toHaveBeenCalled()
+  })
+
+  it('não sincroniza sem transporte configurado', () => {
+    isMultiDeviceEnabledMock.mockReturnValue(false)
+    startSyncPolling()
+    fire.focus()
+    expect(runPeerSyncMock).not.toHaveBeenCalled()
+  })
+
+  it('stopSyncPolling remove os listeners', () => {
+    startSyncPolling()
+    stopSyncPolling()
+    fire.focus()
+    fire.online()
+    fire.visibilitychange()
+    expect(runPeerSyncMock).not.toHaveBeenCalled()
+  })
+
+  it('startSyncPolling duplo não duplica listeners', () => {
+    startSyncPolling()
+    startSyncPolling()
+    fire.focus()
     expect(runPeerSyncMock).toHaveBeenCalledTimes(1)
   })
 })
