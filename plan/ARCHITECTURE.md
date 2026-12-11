@@ -729,7 +729,7 @@ qualquer página continua no `ErrorBoundary` de cada layout.
 
 A v2 é uma nova forma de **consumir** os dados, não um modelo de dados novo: roda em `/v2/*`, na
 mesma origem e sobre o **mesmo cofre** que a v1 (OPFS é por origem, não por rota). As duas
-convivem até a v2 assumir.
+convivem até a v2 assumir. Filosofia de produto e decisões de UX: `plan/V2.md`.
 
 - **Montagem:** `App.tsx` registra `/v2/*` só com o cofre carregado, via `React.lazy` → chunk
   próprio (`V2App-*.js`), que quem usa só a v1 não baixa. Sem cofre, `/v2` cai no `*` e vai para

@@ -30,6 +30,7 @@ Workflow de desenvolvimento IA + humano definido em `plan/RULES.md`.
 | Backlog | `plan/BACKLOG.md` | Só itens em aberto, por área, e o próximo ID livre de cada prefixo |
 | Workflow | `plan/RULES.md` | SDLC, cerimônias, divisão de responsabilidades |
 | Sistema de design | `design/DESIGN.md` | Cores, tipografia, espaçamento, sombras, componentes (fonte única) |
+| Filosofia da v2 | `plan/V2.md` | O que a interface v2 decide e o que ainda está em aberto — ler antes de qualquer tela da v2 |
 
 **Regras de domínio** (`plan/domain/`) — decisões de produto que o código ainda implementa e cita
 em comentários; consultar quando a tarefa tocar o módulo:
@@ -85,7 +86,8 @@ Sempre `t(\`accounts.${type.toLowerCase()}\`)`. Nunca exibir enum bruto.
 
 A v2 é outra forma de **consumir** os mesmos dados — mesmo modelo, mesmo cofre — e roda em
 `/v2/*` (`src/v2/`, carregada por `React.lazy`) em paralelo à v1, sem mexer nela. Detalhes em
-`ARCHITECTURE.md` → "Interfaces v1 e v2"; itens no prefixo `V2` do `BACKLOG.md`.
+`ARCHITECTURE.md` → "Interfaces v1 e v2"; filosofia de produto em `plan/V2.md` (as perguntas em
+aberto ali são do mantenedor — não presumir respostas); itens no prefixo `V2` do `BACKLOG.md`.
 - `src/v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e `shell/` — **nunca** de
   `pages/` nem dos componentes visuais da v1 (exceção: `ErrorBoundary`).
 - Regra de negócio que a v2 precisar e hoje vive numa página da v1 é **extraída para `lib/`**, não
@@ -228,12 +230,13 @@ cd app && npx playwright test      # opcional local, obrigatório no CI
 2. Ler `plan/BACKLOG.md` para estado atual de bugs e melhorias
 3. Ler `plan/PRD.md` se a tarefa envolver produto/features novas
 4. Ler `plan/ARCHITECTURE.md` se a tarefa envolver arquitetura/persistência/sync
-5. Se a tarefa tocar cartão, Saúde Financeira, Caixinhas ou métricas: ler o documento
+5. Se a tarefa for da **interface v2**: ler `plan/V2.md`
+6. Se a tarefa tocar cartão, Saúde Financeira, Caixinhas ou métricas: ler o documento
    correspondente em `plan/domain/`. Se for do épico **CS (sync multi-dispositivo)**: as decisões
    já foram tomadas (ver "Roadmap de Sync" abaixo e `ARCHITECTURE.md`), não reabrir o leque de
    alternativas sem motivo novo — o raciocínio completo está em `plan/archive/` só se for preciso
-6. Ler os arquivos-fonte relevantes **antes** de propor mudanças
-7. Confirmar escopo da sessão com o humano (1–3 itens, no máximo)
+7. Ler os arquivos-fonte relevantes **antes** de propor mudanças
+8. Confirmar escopo da sessão com o humano (1–3 itens, no máximo)
 
 ---
 

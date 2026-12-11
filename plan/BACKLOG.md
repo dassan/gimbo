@@ -87,7 +87,7 @@ o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfa
 | ID | Descrição | Prioridade | Status |
 |----|----|----|----|
 | V2-04 | **Alternar entre v1 e v2, e escolher a interface padrão.** Seletor por dispositivo, em `localStorage` (não em `settings` — é preferência do aparelho, não dado financeiro, e não deve entrar no sync). A troca é navegação na mesma aba (`HY-21`). Decidir junto: para onde vai o `start_url` do PWA instalado e o redirecionamento de `/` quando a preferência for v2. Só faz sentido quando a v2 tiver conteúdo. | baixa | aberto |
-| V2-05 | **`plan/V2.md` — filosofia de produto da v2.** O que muda em relação à v1 na forma de consumir os dados, e por quê. Escrito (ou ditado) pelo mantenedor — é o que orienta as telas, e não deve ser inventado pela IA. | alta | aberto |
+| V2-05 | **`plan/V2.md` — filosofia de produto da v2.** Versão inicial publicada em 2026-12-10: seção 1 (decidido — a v2 muda o consumo, não o modelo; mesmo cofre; convivência com a v1), inventário factual da v1 (seção 2), perguntas em aberto sobre usuário, eixo de organização, escopo e linguagem visual (seção 3), critérios de tela a derivar (seção 4) e registro de decisões (seção 5). **Falta:** as respostas da seção 3 e o checklist da seção 4 — do mantenedor, não da IA. Fechar quando a seção 4 existir. | alta | parcial (estrutura pronta; respostas pendentes do mantenedor) |
 
 ## Épicos decididos, ainda sem itens
 
