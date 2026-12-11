@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import i18n from '@/lib/i18n'
 import { useWorkspaceStore } from '@/store/useWorkspaceStore'
@@ -37,6 +37,9 @@ import TermsOfService from '@/pages/Legal/TermsOfService'
 import NameOrigin from '@/pages/Legal/NameOrigin'
 import WhyLocalStorage from '@/pages/Legal/WhyLocalStorage'
 import MobileInstall from '@/pages/Legal/MobileInstall'
+
+// V2-02: a interface v2 vira um chunk próprio — quem usa só a v1 não baixa este código.
+const V2App = lazy(() => import('@/v2/V2App'))
 
 export default function App() {
   const initWorkspace = useWorkspaceStore((s) => s.init)
@@ -221,6 +224,19 @@ export default function App() {
             <Route path="/origin" element={<NameOrigin />} />
             <Route path="/why-local-storage" element={<WhyLocalStorage />} />
             <Route path="/mobile-install" element={<MobileInstall />} />
+
+            {/* V2-02: interface v2 em paralelo à v1, mesmo cofre. Sem cofre carregado, /v2 cai
+                no `*` abaixo e vai para o onboarding, como qualquer rota do app. */}
+            {isLoaded && (
+              <Route
+                path="/v2/*"
+                element={
+                  <Suspense fallback={null}>
+                    <V2App />
+                  </Suspense>
+                }
+              />
+            )}
 
             {isLoaded ? (
               <Route element={<AppLayout />}>
