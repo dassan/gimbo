@@ -85,8 +85,15 @@ MyFinanceApp/
 │   │   │   └── useWorkspaceStore.ts # Preferências UI (tema, locale, shadows, net worth)
 │   │   ├── hooks/
 │   │   │   └── useTrackNavigation.ts  # Registra rotas no ring buffer de telemetria (F-26)
+│   │   ├── shell/                # Comportamento comum às interfaces v1 e v2 (V2-01)
+│   │   │   ├── useAppShell.ts    # Estado/handlers: banners de backup e sync, toasts, boas-vindas, telemetria
+│   │   │   └── AppShellOverlays.tsx # Apresentação: banner de topo, toasts, WelcomeModal, PerfPanel
+│   │   ├── v2/                   # Interface v2 em /v2 (V2-02) — ver "Interfaces v1 e v2"
+│   │   │   ├── V2App.tsx         # Rotas relativas a /v2, carregado por React.lazy
+│   │   │   ├── V2Layout.tsx      # Layout da v2 (usa shell/)
+│   │   │   └── screens/          # Telas da v2
 │   │   ├── components/
-│   │   │   ├── AppLayout.tsx     # Shell: Navbar + Outlet + FAB + TransactionDrawer + banners
+│   │   │   ├── AppLayout.tsx     # Layout da v1: Navbar + Outlet + FAB + TransactionDrawer (usa shell/)
 │   │   │   ├── Navbar.tsx        # Nav superior (desktop) + nav inferior (mobile)
 │   │   │   ├── FAB.tsx           # Botão de ação flutuante "novo lançamento"
 │   │   │   ├── TransactionDrawer.tsx # Formulário de transação (drawer lateral)
@@ -695,15 +702,53 @@ Sempre `t(\`accounts.${type.toLowerCase()}\`)`. Nunca exibir enum bruto.
 
 ---
 
-## AppLayout — Banners e Modais
+## Shell — Banners e Modais (`shell/`)
 
-| Condição | UI |
-|----------|----|
-| `isDemoMode()` | Banner amarelo fixo: "Modo demonstração — alterações não são salvas" |
-| `!isDemoMode() && backupPermState === 'prompt'` | Banner: permissão da pasta de backup precisa ser renovada |
-| `!isDemoMode() && backupPermState === 'denied'` | Banner: permissão da pasta de backup foi negada |
-| Primeira execução (`showWelcome`) | `WelcomeModal` — privacidade local-first + guia de setup de backup |
-| Erro não tratado em qualquer página | `ErrorBoundary` → fallback UI + botão "Reportar problema" |
+Desde o `V2-01`, o comportamento comum a toda interface com o cofre carregado mora em
+`shell/useAppShell.ts` (estado e handlers) e `shell/AppShellOverlays.tsx` (apresentação), usados
+tanto pelo `AppLayout` (v1) quanto pelo `V2Layout` (v2). Cada layout só decide onde o banner fica
+(`bannerTopClass`) e o recuo do conteúdo quando há banner (`shell.activeBanner`).
+
+No máximo **um banner de topo por vez** (`activeBanner`), nesta prioridade:
+
+| Prioridade | Condição | UI |
+|------------|----------|----|
+| 1 | `isDemoMode()` | Banner amarelo fixo: "Modo demonstração — alterações não são salvas" |
+| 2 | `backupPermState === 'prompt'` | Banner: permissão da pasta de backup precisa ser renovada |
+| 3 | `backupPermState === 'denied'` | Banner: permissão da pasta de backup foi negada |
+| 4 | Google conectado com `needsReconnect` (`CS-09`) | Banner: reconectar o Google Drive |
+| 5 | Sync multi-dispositivo `offline` | Banner: reconectar a pasta compartilhada |
+
+Também no shell: toast de fallback das Quadrantes (`BX-12`), `PeerSyncToast`, `WelcomeModal` na
+primeira execução, `PerfPanel` (dev-only) e `useTrackNavigation` (F-26). Erro não tratado em
+qualquer página continua no `ErrorBoundary` de cada layout.
+
+---
+
+## Interfaces v1 e v2
+
+A v2 é uma nova forma de **consumir** os dados, não um modelo de dados novo: roda em `/v2/*`, na
+mesma origem e sobre o **mesmo cofre** que a v1 (OPFS é por origem, não por rota). As duas
+convivem até a v2 assumir. Filosofia de produto e decisões de UX: `plan/V2.md`.
+
+- **Montagem:** `App.tsx` registra `/v2/*` só com o cofre carregado, via `React.lazy` → chunk
+  próprio (`V2App-*.js`), que quem usa só a v1 não baixa. Sem cofre, `/v2` cai no `*` e vai para
+  o onboarding. As rotas da v2 são relativas a `/v2` e vivem em `v2/V2App.tsx`.
+- **Regra de import:** `v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e
+  `shell/` — **nunca** de `pages/` nem dos componentes visuais de `components/` da v1. Exceção
+  aceita: utilitários transversais sem aparência de v1 (`ErrorBoundary`). Assim a v1 pode ser
+  removida sem quebrar a v2.
+- **Regras de negócio continuam em `lib/`.** Quando uma tela da v2 precisar de um cálculo que hoje
+  vive dentro de uma página da v1, ele é extraído para `lib/` (com teste) e as duas passam a usá-lo
+  — sob demanda, nunca reimplementado na v2.
+- **Schema só aditivo** enquanto a v1 existir: as duas interfaces leem o mesmo banco, e um build da
+  v1 não pode encontrar um `user_version` ou uma coluna que não entende.
+- **Uma aba por vez** (`HY-21`): v1 e v2 abertas em abas diferentes disputam o cofre e uma delas vê
+  a `VaultBusyScreen`. Alternar entre as duas é navegação na mesma aba.
+- **Fora dos buscadores:** `X-Robots-Tag: noindex, nofollow` para `/v2` em `public/_headers`
+  (`V2-03`) — só vale no build publicado.
+- **Preferência de interface** (quando existir, `V2-04`): por dispositivo, em `localStorage` — não
+  em `settings`, para não entrar no sync nem exigir bump de schema.
 
 ---
 

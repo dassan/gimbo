@@ -1,0 +1,56 @@
+/**
+ * E2E da interface v2 (V2-02): a rota `/v2` convive com a v1 sobre o mesmo cofre.
+ */
+
+import { test, expect } from '@playwright/test'
+import { readFileSync } from 'fs'
+import { fileURLToPath } from 'url'
+import path from 'path'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const dataFile = JSON.parse(
+  readFileSync(path.join(__dirname, 'fixtures/dataFile.json'), 'utf-8')
+) as Record<string, unknown>
+
+async function seedSqlite(page: import('@playwright/test').Page, data: Record<string, unknown>) {
+  await page.goto('/onboarding')
+  await page.waitForFunction(() => !!(window as Record<string, unknown>).__storage)
+  await page.evaluate((d) => {
+    return (window as Record<string, unknown>).__storage.replaceAll(d)
+  }, data)
+}
+
+test('com cofre, /v2 abre a tela inicial da v2 centralizada e sem a navegação da v1', async ({
+  page,
+}) => {
+  await seedSqlite(page, dataFile)
+  await page.goto('/v2')
+
+  const hello = page.getByRole('heading', { name: 'Hello v2!' })
+  await expect(hello).toBeVisible()
+  await expect(page).toHaveURL(/\/v2$/)
+
+  // Centralizado nos dois eixos: o centro do texto coincide com o centro da janela.
+  const box = await hello.boundingBox()
+  const viewport = page.viewportSize()
+  expect(box).not.toBeNull()
+  expect(viewport).not.toBeNull()
+  expect(Math.abs(box!.x + box!.width / 2 - viewport!.width / 2)).toBeLessThan(2)
+  expect(Math.abs(box!.y + box!.height / 2 - viewport!.height / 2)).toBeLessThan(2)
+
+  // A v2 não monta o layout da v1 (Navbar).
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+})
+
+test('rota desconhecida dentro de /v2 volta para a tela inicial da v2', async ({ page }) => {
+  await seedSqlite(page, dataFile)
+  await page.goto('/v2/nao-existe')
+
+  await expect(page).toHaveURL(/\/v2$/)
+  await expect(page.getByRole('heading', { name: 'Hello v2!' })).toBeVisible()
+})
+
+test('sem cofre, /v2 leva ao onboarding como qualquer rota do app', async ({ page }) => {
+  await page.goto('/v2')
+  await expect(page).toHaveURL(/\/onboarding/)
+})

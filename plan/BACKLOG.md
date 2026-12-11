@@ -25,6 +25,7 @@ comentários de código.
 | `NW` | Patrimônio Líquido | NW-11 |
 | `HY` | Boot/hidratação | HY-22 |
 | `SEC` | Segurança | SEC-19 |
+| `V2` | Interface v2 | V2-06 |
 
 ## Bugs
 
@@ -78,6 +79,16 @@ comentários de código.
 | SEC-17 | **Cloudflare injetando um beacon de analytics de terceiro em toda carga de página.** *Problema:* ao validar o deploy do `SEC-03` em produção, a CSP bloqueou `https://static.cloudflareinsights.com/beacon.min.js` — script do Cloudflare Web Analytics, carregado em toda visita. **Não vem do build:** o `dist/index.html` gerado não tem nenhuma referência a ele; a injeção é feita pelo proxy da Cloudflare na resposta. *Por que passou despercebido até agora:* a injeção só acontece para requisições com cara de browser — um `curl` simples não a vê, mas com `User-Agent`/`Accept` de navegador ela aparece. Nenhuma auditoria de código a encontraria, porque não está no código. *Impacto:* antes do `SEC-03`, um script de telemetria de terceiro carregava em toda visita a um app cuja proposta é "sem servidor, sem nuvem, 100% local" — mesma classe do `SEC-15`, mas pior na intenção: fonte é recurso estático, beacon é telemetria. **Não há urgência desde o deploy do `SEC-03`:** a CSP bloqueia *antes da requisição sair* (o `requestfailed` do Playwright veio com motivo `csp`), então nenhum dado chega à Cloudflare. O que resta é ruído — uma requisição bloqueada e um erro de console por carga. *Correção em duas camadas, de propósito:* **(1) Raiz, no painel:** Cloudflare dashboard → **Web Analytics** (seção de topo, não dentro de "Analytics & Logs" — foi onde o mantenedor procurou primeiro e não achou) → selecionar o site → **Manage site** → setup automático para **Disable**. **Ação manual, fora do alcance da automação.** **(2) Versionada, no repositório:** `Cache-Control: ... no-transform` no `app/public/_headers`. A doc da Cloudflare é explícita: *"If you have a Cache-Control header set to `public, no-transform`, Cloudflare proxy will not be able to modify the original payload of the website. Therefore, the Beacon script will not be automatically injected to your site."* As duas juntas porque um toggle de painel é **invisível para o repositório** e pode ser reativado sem ninguém notar — exatamente como a allowlist de `redirect_uri` ficou desatualizada no incidente da Vercel. **Resolução parcial (2026-08-19):** camada (2) implementada. O valor de `Cache-Control` escolhido **reproduz exatamente o que o Workers Assets já servia** (`public, max-age=0, must-revalidate`, verificado por `curl` em `/`, `/assets/*.js`, `/fonts/*.woff2` e `/sw.js` antes da mudança) — só `no-transform` é novo, nada de caching muda. Efeito colateral aceito: `no-transform` também desliga Rocket Loader, Email Obfuscation e Polish; neutro ou desejável aqui — o Rocket Loader seria bloqueado pela CSP de qualquer forma. **Falta:** confirmar por `curl` com headers de browser, após o próximo deploy, que a injeção de fato parou (é o único jeito de saber se o `_headers` sobrepõe o `Cache-Control` padrão do Workers Assets); e a camada (1) no painel. | média | **parcial — falta o toggle no painel e a verificação pós-deploy** |
 | SEC-18 | **4 vulnerabilidades moderate restantes em dependências de `app/`** (`npm audit` em 2026-12-10: de 33 para 4, 0 critical/high — PR #66 aplicou `npm audit fix` e o bump major do `vitest`/`@vitest/coverage-v8` para 5.1.2). Restam `glob`, `minimatch`, `workbox-build` e `vite-plugin-pwa`, todas tooling de build. O `npm audit fix --force` trocaria o `vite-plugin-pwa` e pode afetar o service worker do PWA publicado: antes de forçar, checar se há versão corrigida sem regressão e validar o SW com `npm run build && npm run preview` + E2E. Ritual do `M-61` (suíte inteira + E2E + `npm run build` a cada passo). Nota: o Playwright 1.72 não instala Chromium no Ubuntu 26.04 — local, rodar o E2E com `executablePath: '/usr/bin/google-chrome'`. | baixa | aberto |
 
+## Interface v2 (V2)
+
+Nova fase do produto: outra forma de consumir os mesmos dados, em `/v2`, convivendo com a v1 sobre
+o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfaces v1 e v2".
+
+| ID | Descrição | Prioridade | Status |
+|----|----|----|----|
+| V2-04 | **Alternar entre v1 e v2, e escolher a interface padrão.** Seletor por dispositivo, em `localStorage` (não em `settings` — é preferência do aparelho, não dado financeiro, e não deve entrar no sync). A troca é navegação na mesma aba (`HY-21`). Decidir junto: para onde vai o `start_url` do PWA instalado e o redirecionamento de `/` quando a preferência for v2. Só faz sentido quando a v2 tiver conteúdo. | baixa | aberto |
+| V2-05 | **`plan/V2.md` — filosofia de produto da v2.** Versão inicial publicada em 2026-12-10: seção 1 (decidido — a v2 muda o consumo, não o modelo; mesmo cofre; convivência com a v1), inventário factual da v1 (seção 2), perguntas em aberto sobre usuário, eixo de organização, escopo e linguagem visual (seção 3), critérios de tela a derivar (seção 4) e registro de decisões (seção 5). **Falta:** as respostas da seção 3 e o checklist da seção 4 — do mantenedor, não da IA. Fechar quando a seção 4 existir. | alta | parcial (estrutura pronta; respostas pendentes do mantenedor) |
+
 ## Épicos decididos, ainda sem itens
 
 - **Cofre protegido por senha** (decidido em 2026-08-19) — bloqueio por senha com expiração por
@@ -85,3 +96,11 @@ comentários de código.
   do arquivo local", hoje fora de escopo permanente) e encosta no `CS-18`. Ainda não desenhado —
   decisão pendente: se o backup exportado continua abrível em qualquer ferramenta SQLite ou vira
   blob opaco.
+
+## Resolvidos
+
+| ID | Descrição | Status |
+|----|----|----|
+| V2-01 | **Extrair o comportamento comum do `AppLayout` para `shell/`.** Banners de backup/sync, toasts, boas-vindas, telemetria e `PerfPanel` saíram do layout da v1 para `shell/useAppShell.ts` + `shell/AppShellOverlays.tsx`, para que a v2 não perca esses avisos. Regra de um banner por vez virou `activeBanner`, com a mesma prioridade. Sem mudança visual na v1. | resolvido (2026-12-10) |
+| V2-02 | **Rota `/v2` com layout próprio e tela inicial.** `src/v2/` (`V2App`, `V2Layout`, `screens/Home` com "Hello v2!" centralizado), carregado por `React.lazy` só com o cofre carregado. E2E em `e2e/v2.spec.ts`. | resolvido (2026-12-10) |
+| V2-03 | **`noindex` em `/v2` e documentação.** `X-Robots-Tag` em `public/_headers`; seção "Interfaces v1 e v2" em `ARCHITECTURE.md`; regras de import e de schema aditivo no `CLAUDE.md`. | resolvido (2026-12-10) |

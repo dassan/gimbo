@@ -70,3 +70,15 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Cross-Origin-Opener-Policy: same-origin
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+
+# V2-03 — A interface v2 (`/v2`) convive com a v1 e ainda está em construção: fora dos buscadores
+# até virar a interface padrão. Como o app é SPA (um único `index.html` para todas as rotas), não
+# dá para usar `<meta name="robots">` só nestas rotas — o header é o caminho. As duas regras
+# porque `/v2/*` não casa com `/v2` sem barra. Os headers de `/*` acima continuam valendo: a
+# Cloudflare combina os headers de todas as regras que casam.
+
+/v2
+  X-Robots-Tag: noindex, nofollow
+
+/v2/*
+  X-Robots-Tag: noindex, nofollow
