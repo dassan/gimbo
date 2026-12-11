@@ -81,6 +81,19 @@ de lançamentos futuros, onde "atual+futuras" estourava o limite. **Exceção:**
 ### Tradução de tipos de conta
 Sempre `t(\`accounts.${type.toLowerCase()}\`)`. Nunca exibir enum bruto.
 
+### Interfaces v1 e v2 (desde 2026-12-10)
+
+A v2 é outra forma de **consumir** os mesmos dados — mesmo modelo, mesmo cofre — e roda em
+`/v2/*` (`src/v2/`, carregada por `React.lazy`) em paralelo à v1, sem mexer nela. Detalhes em
+`ARCHITECTURE.md` → "Interfaces v1 e v2"; itens no prefixo `V2` do `BACKLOG.md`.
+- `src/v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e `shell/` — **nunca** de
+  `pages/` nem dos componentes visuais da v1 (exceção: `ErrorBoundary`).
+- Regra de negócio que a v2 precisar e hoje vive numa página da v1 é **extraída para `lib/`**, não
+  reimplementada.
+- Banners de backup/sync, toasts e telemetria vivem em `shell/` (`V2-01`) — todo layout novo usa
+  `useAppShell()` + `<AppShellOverlays>`, senão perde esses avisos sem dar erro.
+- **Schema só aditivo** enquanto a v1 existir: as duas interfaces abrem o mesmo banco.
+
 ### Caminhos de persistência (SQLite/OPFS)
 
 > Persistência é **por diff** (`M-73`): `delta` = diff de transações (`lib/storage/transactionDiff.ts`)
@@ -184,6 +197,7 @@ cd app && npx playwright test      # opcional local, obrigatório no CI
 - **Nunca** deixar falha de backup em pasta interromper o fluxo principal
 - **Nunca** adicionar `TODO` no código — vai para `BACKLOG.md`
 - **Nunca** usar `console.log` em produção
+- **Nunca** importar de `pages/` ou dos componentes visuais da v1 dentro de `src/v2/`
 - **Nunca** abrir um banco com `sqlite3.open_v2()` direto — usar `openDbExclusive()`
   (`services/storage/worker.ts`). O cofre é gravado em formato WAL desde o `HY-20`, e esta VFS não
   abre um arquivo WAL em modo de bloqueio normal (sem `xShmMap`/`xShmLock`, o SQLite recusa). O
