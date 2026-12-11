@@ -12,19 +12,16 @@ const OPTIONS = [
 const CLASS_NAME = 'rounded-xl bg-surface-container-low py-3 px-4 text-sm'
 
 function mockMobileViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        dispatchEvent: () => false,
-      }) as unknown as MediaQueryList
-  )
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }))
 }
 
 afterEach(() => {

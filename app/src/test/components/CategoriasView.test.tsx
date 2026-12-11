@@ -486,7 +486,7 @@ describe('CategoriasView — M-37: distinct colors', () => {
     // span is now the expand-chevron placeholder).
     const swatchOf = (name: string): HTMLElement => {
       const spans = screen.getByText(name).closest('button')!.querySelectorAll('span')
-      return [...spans].find((s) => (s as HTMLElement).style.backgroundColor !== '') as HTMLElement
+      return [...spans].find((s) => s.style.backgroundColor !== '') as HTMLElement
     }
     const swatchA = swatchOf('Cat A')
     const swatchB = swatchOf('Cat B')

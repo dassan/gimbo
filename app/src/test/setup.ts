@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 
 // jsdom defaults navigator.language/languages to 'en-US', but every component test in this
 // suite assumes the app's real default target locale (pt-BR) — same mismatch that broke the

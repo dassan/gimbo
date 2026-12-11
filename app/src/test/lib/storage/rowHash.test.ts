@@ -24,7 +24,6 @@ import type {
   RawValuation,
   RawSavedPeriod,
   RawAuditEntry,
-  RawDevice,
   RawHypothesis,
 } from '@/services/storage/worker'
 
@@ -415,13 +414,13 @@ const PIN = {
     accountId: 'acc-1',
     date: '2026-01-31',
     marketValue: 1234,
-  } as RawValuation,
+  },
   savedPeriod: {
     id: 'sp-1',
     name: 'Janeiro',
     start: '2026-01-01',
     end: '2026-01-31',
-  } as RawSavedPeriod,
+  },
   auditEntry: {
     id: 'audit-1',
     timestamp: '2026-01-01T00:00:00.000Z',
@@ -436,7 +435,7 @@ const PIN = {
     id: 'dev-1',
     name: 'MacBook',
     updatedAt: '2026-01-01T00:00:00.000Z',
-  } as RawDevice,
+  },
   hypothesis: makeFullHypothesis(),
 }
 

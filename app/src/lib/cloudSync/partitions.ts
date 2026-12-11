@@ -292,17 +292,17 @@ async function pipeThroughBytes(
 type RowKeyFn = (row: never) => string
 
 const ROW_KEY_BY_TABLE: Record<PartitionTable, RowKeyFn> = {
-  accounts: accountRowKey as RowKeyFn,
-  categories: categoryRowKey as RowKeyFn,
-  tags: tagRowKey as RowKeyFn,
-  valuations: valuationRowKey as RowKeyFn,
-  saved_periods: savedPeriodRowKey as RowKeyFn,
-  budgets: budgetRowKey as RowKeyFn,
-  audit_log: auditEntryRowKey as RowKeyFn,
-  deleted_ids: deletedIdRowKey as RowKeyFn,
-  devices: deviceRowKey as RowKeyFn,
-  hypotheses: hypothesisRowKey as RowKeyFn,
-  transactions: transactionRowKey as RowKeyFn,
+  accounts: accountRowKey,
+  categories: categoryRowKey,
+  tags: tagRowKey,
+  valuations: valuationRowKey,
+  saved_periods: savedPeriodRowKey,
+  budgets: budgetRowKey,
+  audit_log: auditEntryRowKey,
+  deleted_ids: deletedIdRowKey,
+  devices: deviceRowKey,
+  hypotheses: hypothesisRowKey,
+  transactions: transactionRowKey,
 }
 
 /**
@@ -424,7 +424,7 @@ const TABLE_CODE: Record<SmallTable, string> = {
 }
 const CODE_TABLE: Record<string, SmallTable> = Object.fromEntries(
   Object.entries(TABLE_CODE).map(([table, code]) => [code, table as SmallTable])
-) as Record<string, SmallTable>
+)
 
 function encodePartitionCode(key: PartitionKey): string {
   const { table, partition } = parsePartitionKey(key)

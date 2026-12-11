@@ -279,7 +279,7 @@ export const ManifestBaseSchema = z.object({
  * Automatically migrates v1 files to the current schema version.
  */
 export function validateDataFile(data: unknown): DataFile {
-  const parsed = DataFileSchema.parse(data) as DataFile
+  const parsed = DataFileSchema.parse(data)
   if (parsed.schemaVersion > CURRENT_SCHEMA_VERSION) {
     throw new SchemaVersionError(parsed.schemaVersion)
   }

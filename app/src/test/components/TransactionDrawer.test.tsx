@@ -61,9 +61,24 @@ const testTransaction: Transaction = {
 
 // ─── Setup ────────────────────────────────────────────────────────────────────
 
+// Os testes espionam as ações no objeto de getState(); o setState do Zustand copia essas
+// propriedades para os estados seguintes, então o mock vazaria para os testes que usam o store real
+// (vi.restoreAllMocks() só restaura o objeto original, não as cópias). Repõe as ações reais.
+const _realActions = (() => {
+  const s = useDataStore.getState()
+  return {
+    addTransaction: s.addTransaction,
+    updateTransaction: s.updateTransaction,
+    updateTransactionAndFollowing: s.updateTransactionAndFollowing,
+    deleteTransaction: s.deleteTransaction,
+    deleteInstallmentGroup: s.deleteInstallmentGroup,
+  }
+})()
+
 beforeEach(() => {
   translationCalls.length = 0
   useDataStore.setState({
+    ..._realActions,
     data: makeDataFile({ accounts: [testAccount], categories: [testCategory] }),
   })
 })
@@ -1096,19 +1111,16 @@ const testTag1 = { id: 'tag-1', name: 'urgente', color: '#FF0000' }
 const testTag2 = { id: 'tag-2', name: 'trabalho', color: '#00FF00' }
 
 function mockMobileViewport() {
-  vi.spyOn(window, 'matchMedia').mockImplementation(
-    (query: string) =>
-      ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-        addEventListener: () => undefined,
-        removeEventListener: () => undefined,
-        dispatchEvent: () => false,
-      }) as unknown as MediaQueryList
-  )
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  }))
 }
 
 describe('TransactionDrawer — Tags dropdown', () => {
