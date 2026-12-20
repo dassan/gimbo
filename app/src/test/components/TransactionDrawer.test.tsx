@@ -834,6 +834,33 @@ describe('TransactionDrawer — CC-23: installment section', () => {
     expect(installmentsToggle).toHaveAttribute('aria-checked', 'false')
   })
 
+  it('offers the recurrence toggle (but not installments) for TRANSFER and saves the series', async () => {
+    useDataStore.setState({
+      data: makeDataFile({
+        accounts: [testAccount, { ...testAccount, id: 'acc-2', name: 'Reserva' }],
+        categories: [testCategory],
+      }),
+    })
+    const addTransaction = vi.fn()
+    vi.spyOn(useDataStore.getState(), 'addTransaction').mockImplementation(addTransaction)
+
+    renderDrawer()
+    await userEvent.click(screen.getByRole('button', { name: 'transactions.transfer' }))
+    expect(screen.queryByText('transactions.installments')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('switch', { name: 'transactions.recurrence' }))
+
+    const amountInput = screen.getByPlaceholderText('0,00')
+    await userEvent.clear(amountInput)
+    await userEvent.type(amountInput, '30000')
+    await userEvent.click(screen.getByRole('button', { name: /transactions\.save\.transfer/i }))
+
+    expect(addTransaction).toHaveBeenCalledOnce()
+    const arg = addTransaction.mock.calls[0][0] as Transaction
+    expect(arg.type).toBe('TRANSFER')
+    expect(arg.transferAccountId).toBeTruthy()
+    expect(arg.recurrence).toMatchObject({ frequency: 'monthly', parentId: arg.id })
+  })
+
   it('hides the isPaid toggle once installments are enabled on a non-CREDIT account', async () => {
     renderDrawer()
     expect(screen.getByText('transactions.isPaid')).toBeInTheDocument()

@@ -1142,6 +1142,51 @@ describe('updateTransactionAndFollowing', () => {
   })
 })
 
+describe('recurring TRANSFER series', () => {
+  const origin = makeAccount({ id: 'acc-o' })
+  const dest = makeAccount({ id: 'acc-d' })
+  const dest2 = makeAccount({ id: 'acc-d2' })
+
+  function seed() {
+    useDataStore.setState({
+      data: makeDataFile({ accounts: [origin, dest, dest2], categories: [] }),
+    })
+    useDataStore.getState().addTransaction(
+      makeTransaction({
+        id: 'tr-parent',
+        accountId: 'acc-o',
+        transferAccountId: 'acc-d',
+        categoryId: '',
+        type: 'TRANSFER',
+        amount: 300,
+        date: '2026-01-05',
+        description: 'Reserva',
+        recurrence: { frequency: 'monthly', parentId: 'tr-parent', endDate: '2026-04-05' },
+      })
+    )
+    return () =>
+      [...(useDataStore.getState().data?.transactions ?? [])].sort((a, b) =>
+        a.date.localeCompare(b.date)
+      )
+  }
+
+  it('copies type and destination account onto every occurrence', () => {
+    const txs = seed()
+    expect(txs()).toHaveLength(4)
+    expect(txs().every((t) => t.type === 'TRANSFER' && t.transferAccountId === 'acc-d')).toBe(true)
+    expect(new Set(txs().map((t) => t.recurrence?.parentId))).toEqual(new Set(['tr-parent']))
+  })
+
+  it('editing "this and following" propagates the new destination account', () => {
+    const txs = seed()
+    const second = txs()[1]
+    useDataStore
+      .getState()
+      .updateTransactionAndFollowing({ ...second, transferAccountId: 'acc-d2' })
+    expect(txs().map((t) => t.transferAccountId)).toEqual(['acc-d', 'acc-d2', 'acc-d2', 'acc-d2'])
+  })
+})
+
 // ─── B-22: refreshRecurrenceHorizons — rolling window top-up ──────────────────
 
 describe('B-22: refreshRecurrenceHorizons', () => {

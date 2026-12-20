@@ -241,8 +241,10 @@ export default function TransactionDrawer({
   // invisible to it, by design: a scheduled receivable is never a liability.
   const canToggleInstallments = !isEditMode && (type === 'EXPENSE' || type === 'INCOME')
 
-  // M-35: recurrence applies to INCOME/EXPENSE on create.
-  const canToggleRecurrence = !isEditMode && (type === 'INCOME' || type === 'EXPENSE')
+  // M-35: recurrence applies to INCOME/EXPENSE/TRANSFER on create (transfers carry
+  // transferAccountId onto every occurrence — the series engine copies the whole template).
+  const canToggleRecurrence =
+    !isEditMode && (type === 'INCOME' || type === 'EXPENSE' || type === 'TRANSFER')
 
   // CC-35: both toggles always render together (side by side) when either applies — mutually
   // exclusive via auto-off-on-click instead of hiding the other's whole section.
@@ -428,9 +430,11 @@ export default function TransactionDrawer({
       installmentCount >= 2 &&
       (type === 'EXPENSE' || type === 'INCOME')
 
-    // M-35: build recurrence metadata when enabled (create mode, INCOME/EXPENSE)
+    // M-35: build recurrence metadata when enabled (create mode, INCOME/EXPENSE/TRANSFER)
     const hasRecurrence =
-      !isEditMode && recurrenceEnabled && (type === 'INCOME' || type === 'EXPENSE')
+      !isEditMode &&
+      recurrenceEnabled &&
+      (type === 'INCOME' || type === 'EXPENSE' || type === 'TRANSFER')
 
     const txId = hasInstallments ? parentId : isEditMode ? transaction.id : uuid()
 
@@ -742,6 +746,33 @@ export default function TransactionDrawer({
     </div>
   )
 
+  // TRANSFER has no "Pago" column, so its recurrence toggle sits beside the date, looking
+  // exactly like the one in the Parcelar/Repetir box of EXPENSE/INCOME (inline label + switch),
+  // bottom-aligned with the date input (h-11 = the input's py-3 + text-sm line height).
+  const recurrenceInDateRow = type === 'TRANSFER' && canToggleRecurrence
+  const recurrenceField = recurrenceInDateRow && (
+    <div className="flex h-11 items-center gap-2 self-end">
+      <label className="text-sm font-medium text-on-surface">{t('transactions.recurrence')}</label>
+      <button
+        role="switch"
+        aria-checked={recurrenceEnabled}
+        aria-label={t('transactions.recurrence')}
+        onClick={() => setRecurrenceEnabled((v) => !v)}
+        className={cn(
+          'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+          recurrenceEnabled ? 'bg-primary' : 'bg-on-surface/20'
+        )}
+      >
+        <span
+          className={cn(
+            'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+            recurrenceEnabled ? 'translate-x-6' : 'translate-x-1'
+          )}
+        />
+      </button>
+    </div>
+  )
+
   return (
     <>
       {/* Backdrop */}
@@ -971,7 +1002,10 @@ export default function TransactionDrawer({
                 </div>
               </div>
 
-              {dateField}
+              <div className="grid grid-cols-[1fr_auto] gap-3">
+                {dateField}
+                {recurrenceField}
+              </div>
             </>
           ) : (
             /* ── Standard case: account selector + date (+ Pago when it applies), side
@@ -1025,7 +1059,7 @@ export default function TransactionDrawer({
           {/* ── CC-23/CC-35: Installments + M-35: Recurrence — side-by-side toggles (any
               account type since CC-35), mutually exclusive via auto-off-on-click instead of
               hiding the other's whole section, create mode only ── */}
-          {showToggleRow && (
+          {showToggleRow && (!recurrenceInDateRow || recurrenceEnabled) && (
             <div className="rounded-xl bg-surface-container-low py-3 space-y-3">
               {/* Toggle row — 2 columns when both apply, 1 when only recurrence does (INCOME).
                   dassan/ui-adjustments: no right padding here (unlike the rest of the box's
@@ -1033,70 +1067,72 @@ export default function TransactionDrawer({
                   lands flush on the box's outer edge — the same edge the "Pago" toggle sits on
                   in the account/date row above, since neither has anything narrower boxing it
                   in. Left padding stays so the installments toggle still reads as indented. */}
-              <div
-                className={cn(
-                  'grid gap-4 pl-4',
-                  canToggleInstallments && canToggleRecurrence ? 'grid-cols-2' : 'grid-cols-1'
-                )}
-              >
-                {canToggleInstallments && (
-                  <div className="flex items-center gap-2">
-                    <label className="text-sm font-medium text-on-surface">
-                      {t('transactions.installments')}
-                    </label>
-                    <button
-                      role="switch"
-                      aria-label={t('transactions.installments')}
-                      aria-checked={installmentsEnabled}
-                      onClick={() => {
-                        setInstallmentsEnabled((v) => !v)
-                        if (!installmentsEnabled) {
-                          setInstallmentCount(2)
-                          setRecurrenceEnabled(false)
-                        }
-                      }}
-                      className={cn(
-                        'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-                        installmentsEnabled ? 'bg-primary' : 'bg-on-surface/20'
-                      )}
-                    >
-                      <span
+              {!recurrenceInDateRow && (
+                <div
+                  className={cn(
+                    'grid gap-4 pl-4',
+                    canToggleInstallments && canToggleRecurrence ? 'grid-cols-2' : 'grid-cols-1'
+                  )}
+                >
+                  {canToggleInstallments && (
+                    <div className="flex items-center gap-2">
+                      <label className="text-sm font-medium text-on-surface">
+                        {t('transactions.installments')}
+                      </label>
+                      <button
+                        role="switch"
+                        aria-label={t('transactions.installments')}
+                        aria-checked={installmentsEnabled}
+                        onClick={() => {
+                          setInstallmentsEnabled((v) => !v)
+                          if (!installmentsEnabled) {
+                            setInstallmentCount(2)
+                            setRecurrenceEnabled(false)
+                          }
+                        }}
                         className={cn(
-                          'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
-                          installmentsEnabled ? 'translate-x-6' : 'translate-x-1'
+                          'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                          installmentsEnabled ? 'bg-primary' : 'bg-on-surface/20'
                         )}
-                      />
-                    </button>
-                  </div>
-                )}
-                {canToggleRecurrence && (
-                  <div className="flex items-center justify-end gap-2">
-                    <label className="text-sm font-medium text-on-surface">
-                      {t('transactions.recurrence')}
-                    </label>
-                    <button
-                      role="switch"
-                      aria-label={t('transactions.recurrence')}
-                      aria-checked={recurrenceEnabled}
-                      onClick={() => {
-                        setRecurrenceEnabled((v) => !v)
-                        if (!recurrenceEnabled) setInstallmentsEnabled(false)
-                      }}
-                      className={cn(
-                        'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
-                        recurrenceEnabled ? 'bg-primary' : 'bg-on-surface/20'
-                      )}
-                    >
-                      <span
+                      >
+                        <span
+                          className={cn(
+                            'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                            installmentsEnabled ? 'translate-x-6' : 'translate-x-1'
+                          )}
+                        />
+                      </button>
+                    </div>
+                  )}
+                  {canToggleRecurrence && (
+                    <div className="flex items-center justify-end gap-2">
+                      <label className="text-sm font-medium text-on-surface">
+                        {t('transactions.recurrence')}
+                      </label>
+                      <button
+                        role="switch"
+                        aria-label={t('transactions.recurrence')}
+                        aria-checked={recurrenceEnabled}
+                        onClick={() => {
+                          setRecurrenceEnabled((v) => !v)
+                          if (!recurrenceEnabled) setInstallmentsEnabled(false)
+                        }}
                         className={cn(
-                          'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
-                          recurrenceEnabled ? 'translate-x-6' : 'translate-x-1'
+                          'relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                          recurrenceEnabled ? 'bg-primary' : 'bg-on-surface/20'
                         )}
-                      />
-                    </button>
-                  </div>
-                )}
-              </div>
+                      >
+                        <span
+                          className={cn(
+                            'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+                            recurrenceEnabled ? 'translate-x-6' : 'translate-x-1'
+                          )}
+                        />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Count field + hint (installments) — own px-4 wrapper since the box itself no
                   longer pads horizontally (see toggle row above). */}
