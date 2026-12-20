@@ -241,8 +241,10 @@ export default function TransactionDrawer({
   // invisible to it, by design: a scheduled receivable is never a liability.
   const canToggleInstallments = !isEditMode && (type === 'EXPENSE' || type === 'INCOME')
 
-  // M-35: recurrence applies to INCOME/EXPENSE on create.
-  const canToggleRecurrence = !isEditMode && (type === 'INCOME' || type === 'EXPENSE')
+  // M-35: recurrence applies to INCOME/EXPENSE/TRANSFER on create (transfers carry
+  // transferAccountId onto every occurrence — the series engine copies the whole template).
+  const canToggleRecurrence =
+    !isEditMode && (type === 'INCOME' || type === 'EXPENSE' || type === 'TRANSFER')
 
   // CC-35: both toggles always render together (side by side) when either applies — mutually
   // exclusive via auto-off-on-click instead of hiding the other's whole section.
@@ -428,9 +430,11 @@ export default function TransactionDrawer({
       installmentCount >= 2 &&
       (type === 'EXPENSE' || type === 'INCOME')
 
-    // M-35: build recurrence metadata when enabled (create mode, INCOME/EXPENSE)
+    // M-35: build recurrence metadata when enabled (create mode, INCOME/EXPENSE/TRANSFER)
     const hasRecurrence =
-      !isEditMode && recurrenceEnabled && (type === 'INCOME' || type === 'EXPENSE')
+      !isEditMode &&
+      recurrenceEnabled &&
+      (type === 'INCOME' || type === 'EXPENSE' || type === 'TRANSFER')
 
     const txId = hasInstallments ? parentId : isEditMode ? transaction.id : uuid()
 

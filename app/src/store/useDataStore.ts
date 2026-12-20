@@ -753,6 +753,9 @@ export const useDataStore = create<DataStore>((set, get) => ({
             }
             if (next.categoryId !== prev.categoryId) upd.categoryId = next.categoryId
             if (next.accountId !== prev.accountId) upd.accountId = next.accountId
+            if (next.transferAccountId !== prev.transferAccountId) {
+              upd.transferAccountId = next.transferAccountId
+            }
             if (tagsChanged) upd.tags = [...next.tags]
             if (next.amount !== prev.amount) upd.amount = next.amount
             if (dateChanged) {
