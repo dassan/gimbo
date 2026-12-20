@@ -746,14 +746,13 @@ export default function TransactionDrawer({
     </div>
   )
 
-  // TRANSFER has no "Pago" column, so its recurrence toggle takes that slot beside the date
-  // (same label-above-toggle layout as isPaidField) instead of a row of its own below.
+  // TRANSFER has no "Pago" column, so its recurrence toggle sits beside the date, looking
+  // exactly like the one in the Parcelar/Repetir box of EXPENSE/INCOME (inline label + switch),
+  // bottom-aligned with the date input (h-11 = the input's py-3 + text-sm line height).
   const recurrenceInDateRow = type === 'TRANSFER' && canToggleRecurrence
   const recurrenceField = recurrenceInDateRow && (
-    <div className="flex flex-col items-center shrink-0">
-      <label className="label text-on-surface/40 block mb-2 whitespace-nowrap">
-        {t('transactions.recurrence')}
-      </label>
+    <div className="flex h-11 items-center gap-2 self-end">
+      <label className="text-sm font-medium text-on-surface">{t('transactions.recurrence')}</label>
       <button
         role="switch"
         aria-checked={recurrenceEnabled}
