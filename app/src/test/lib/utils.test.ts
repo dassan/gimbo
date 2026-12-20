@@ -1533,6 +1533,47 @@ describe('getCategoryMonthlyTotals (M-101)', () => {
     expect(totals.get('2028-06')).toBe(100) // projetado
   })
 
+  it('a parent category aggregates its subcategories (only when categories are given)', () => {
+    const cat = (id: string, parentId: string | null): Category => ({
+      id,
+      parentId,
+      name: id,
+      icon: 'circle',
+      color: '#808080',
+      type: 'EXPENSE',
+    })
+    const categories = [
+      cat('cat-food', null),
+      cat('cat-market', 'cat-food'),
+      cat('cat-other', null),
+    ]
+    const txs = [
+      makeTx({
+        id: 't1',
+        categoryId: 'cat-market',
+        type: 'EXPENSE',
+        amount: 300,
+        date: '2028-01-05',
+      }),
+      makeTx({
+        id: 't2',
+        categoryId: 'cat-food',
+        type: 'EXPENSE',
+        amount: 100,
+        date: '2028-01-06',
+      }),
+      makeTx({
+        id: 't3',
+        categoryId: 'cat-other',
+        type: 'EXPENSE',
+        amount: 900,
+        date: '2028-01-07',
+      }),
+    ]
+    expect(getCategoryMonthlyTotals(txs, 'cat-food', months, categories).get('2028-01')).toBe(400)
+    expect(getCategoryMonthlyTotals(txs, 'cat-food', months).get('2028-01')).toBe(100)
+  })
+
   it('returns a map with every requested month, zeroed when there is nothing', () => {
     const totals = getCategoryMonthlyTotals([], 'cat-food', months)
     expect([...totals.values()]).toEqual(months.map(() => 0))
@@ -1641,7 +1682,7 @@ describe('getHypothesisMonthlyImpact (M-101)', () => {
     expect(impact.get('2028-01')).toBe(-650)
   })
 
-  it("CATEGORY_TARGET's delta shrinks or flips once a real series in the same category is already there", () => {
+  it("CATEGORY_TARGET's delta shrinks once a real series in the same category is already there", () => {
     const recurring = makeTx({
       id: 'rec-parent',
       categoryId: 'cat-food',
@@ -1672,6 +1713,46 @@ describe('getHypothesisMonthlyImpact (M-101)', () => {
   // A propriedade central que motivou resolver CATEGORY_TARGET por delta em vez de valor fixo: o
   // já-projetado muda quando uma série real na mesma categoria termina dentro da janela, então o
   // delta pro mesmo alvo (650) tem que mudar de mês pra mês junto com ele.
+  it('CATEGORY_TARGET on a parent category counts spending in its subcategories and ignores the target once real exceeds it', () => {
+    const categories: Category[] = [
+      {
+        id: 'cat-food',
+        parentId: null,
+        name: 'Alimentação',
+        icon: 'c',
+        color: '#808080',
+        type: 'EXPENSE',
+      },
+      {
+        id: 'cat-market',
+        parentId: 'cat-food',
+        name: 'Mercado',
+        icon: 'c',
+        color: '#808080',
+        type: 'EXPENSE',
+      },
+    ]
+    const spend = (amount: number) =>
+      makeTx({ id: 't1', categoryId: 'cat-market', type: 'EXPENSE', amount, date: '2028-01-05' })
+    const hypothesis = makeHypothesis({
+      items: [
+        {
+          id: 'i1',
+          kind: 'CATEGORY_TARGET',
+          description: 'Alimentação',
+          type: 'EXPENSE',
+          amount: 7000,
+          startDate: '2028-01-01',
+          categoryId: 'cat-food',
+        },
+      ],
+    })
+    const under = getHypothesisMonthlyImpact(hypothesis, months, [spend(6000)], categories)
+    expect(under.get('2028-01')).toBe(-1000)
+    const over = getHypothesisMonthlyImpact(hypothesis, months, [spend(8000)], categories)
+    expect(over.get('2028-01')).toBe(0)
+  })
+
   it("CATEGORY_TARGET's delta is recomputed per month, not a single fixed value", () => {
     // Série limitada (com endDate): M-35 materializa toda a série na criação — uma linha real por
     // ocorrência, não uma projeção — então o fixture precisa das três linhas (jan/fev/mar), não
@@ -1812,7 +1893,7 @@ describe('getHypothesisMonthlyFlow (M-101)', () => {
     }
   })
 
-  it('a CATEGORY_TARGET below the baseline produces a negative expense delta (less spending)', () => {
+  it('a CATEGORY_TARGET below the baseline contributes nothing (the larger real value wins)', () => {
     const hypothesis = makeHypothesis({
       items: [
         {
@@ -1836,7 +1917,7 @@ describe('getHypothesisMonthlyFlow (M-101)', () => {
       recurrence: { frequency: 'monthly', parentId: 'rec-parent' },
     })
     const flow = getHypothesisMonthlyFlow(hypothesis, months, [recurring])
-    expect(flow.get('2028-01')!.expense).toBe(-200) // alvo 300 - baseline 500
+    expect(flow.get('2028-01')!.expense).toBe(0) // alvo 300 < baseline 500: hipótese ignorada
   })
 })
 
@@ -2023,7 +2104,7 @@ describe('getSimulationProjection (M-101)', () => {
     expect(points[0].adjustedExpense).toBe(300)
   })
 
-  it('bars: adjustedExpense never goes negative even when a CATEGORY_TARGET overshoots the baseline', () => {
+  it('bars: adjustedExpense stays at the baseline when a CATEGORY_TARGET is below it', () => {
     const account = makeAccount({ id: 'acc-1', type: 'RETAIL', balance: 0 })
     const recurring = makeTx({
       id: 'rec-parent',
@@ -2048,7 +2129,7 @@ describe('getSimulationProjection (M-101)', () => {
       ],
     })
     const points = getSimulationProjection([recurring], [account], [hypothesis], '2028-01-15')
-    expect(points[0].adjustedExpense).toBeGreaterThanOrEqual(0)
+    expect(points[0].adjustedExpense).toBe(100)
   })
 
   it('startingBalance não conta os dias já realizados do 1º mês da janela duas vezes (B-40)', () => {

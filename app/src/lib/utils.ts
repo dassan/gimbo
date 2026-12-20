@@ -334,20 +334,26 @@ export function getMonthlyNetFlow(
 /**
  * Total mensal já projetado (real + `projectRecurringOccurrences`) para uma categoria, na janela
  * de simulação — a base do delta de um item `CATEGORY_TARGET` (nunca um valor fixo replicado: o
- * já-projetado muda quando uma série real na mesma categoria termina dentro da janela).
+ * já-projetado muda quando uma série real na mesma categoria termina dentro da janela). Inclui as
+ * subcategorias de `categoryId` quando `categories` é informado.
  */
 export function getCategoryMonthlyTotals(
   transactions: Transaction[],
   categoryId: string,
-  months: string[]
+  months: string[],
+  categories: Category[] = []
 ): Map<string, number> {
   const totals = new Map(months.map((m) => [m, 0]))
   if (months.length === 0) return totals
   const horizonEnd = addDays(advanceMonths(`${months[months.length - 1]}-01`, 1), -1)
   const merged = [...transactions, ...projectRecurringOccurrences(transactions, horizonEnd)]
+  // Categoria-pai agrega as subcategorias (só um nível de aninhamento) — o gasto de "Alimentação"
+  // mora em "Mercado", "Restaurantes" etc., nunca na própria raiz.
+  const ids = new Set([categoryId])
+  for (const c of categories) if (c.parentId === categoryId) ids.add(c.id)
 
   for (const tx of merged) {
-    if (tx.categoryId !== categoryId) continue
+    if (!ids.has(tx.categoryId)) continue
     if (tx.type !== 'INCOME' && tx.type !== 'EXPENSE') continue
     const month = tx.date.slice(0, 7)
     const current = totals.get(month)
@@ -366,13 +372,14 @@ export interface HypothesisMonthlyFlow {
  * base das barras de Entradas x Saídas da tela de Simulações (o líquido por si só não diz se um
  * mês ficou mais pesado em despesa ou mais forte em receita). Mesma regra de geração por `kind`;
  * `CATEGORY_TARGET` resolve por delta contra `getCategoryMonthlyTotals` (ver comentário ali) em
- * vez de substituir o mês — o delta pode ser negativo (baseline já acima do alvo), reduzindo o
- * lado correspondente em vez de somar.
+ * vez de substituir o mês — o delta nunca é negativo: com o baseline já acima do alvo, o item
+ * não contribui naquele mês (vale o real maior).
  */
 export function getHypothesisMonthlyFlow(
   hypothesis: Hypothesis,
   months: string[],
-  transactions: Transaction[]
+  transactions: Transaction[],
+  categories: Category[] = []
 ): Map<string, HypothesisMonthlyFlow> {
   const flow = new Map(months.map((m) => [m, { income: 0, expense: 0 }]))
   if (months.length === 0) return flow
@@ -392,7 +399,7 @@ export function getHypothesisMonthlyFlow(
   const categoryTotal = (categoryId: string, month: string): number => {
     let totals = categoryTotalsCache.get(categoryId)
     if (!totals) {
-      totals = getCategoryMonthlyTotals(transactions, categoryId, months)
+      totals = getCategoryMonthlyTotals(transactions, categoryId, months, categories)
       categoryTotalsCache.set(categoryId, totals)
     }
     return totals.get(month) ?? 0
@@ -422,7 +429,9 @@ export function getHypothesisMonthlyFlow(
       for (const month of months) {
         if (!monthSet.has(month) || month < startMonth) continue
         if (endMonth && month > endMonth) continue
-        add(month, item.type, item.amount - categoryTotal(item.categoryId, month))
+        // Piso em 0: se o já-projetado/real do mês passa do alvo, a hipótese é ignorada naquele mês
+        // (nunca reduz o lado correspondente).
+        add(month, item.type, Math.max(0, item.amount - categoryTotal(item.categoryId, month)))
       }
     }
   }
@@ -438,9 +447,10 @@ export function getHypothesisMonthlyFlow(
 export function getHypothesisMonthlyImpact(
   hypothesis: Hypothesis,
   months: string[],
-  transactions: Transaction[]
+  transactions: Transaction[],
+  categories: Category[] = []
 ): Map<string, number> {
-  const flow = getHypothesisMonthlyFlow(hypothesis, months, transactions)
+  const flow = getHypothesisMonthlyFlow(hypothesis, months, transactions, categories)
   const impact = new Map<string, number>()
   for (const [month, { income, expense }] of flow) impact.set(month, income - expense)
   return impact
@@ -468,7 +478,8 @@ export function getSimulationProjection(
   transactions: Transaction[],
   accounts: Account[],
   hypotheses: Hypothesis[],
-  referenceDate: string = todayStr()
+  referenceDate: string = todayStr(),
+  categories: Category[] = []
 ): SimulationMonthPoint[] {
   const months = getSimulationMonths(referenceDate)
   const flow = getMonthlyNetFlow(transactions, months, accounts)
@@ -488,7 +499,7 @@ export function getSimulationProjection(
 
   const flows = hypotheses
     .filter((h) => h.enabled)
-    .map((h) => getHypothesisMonthlyFlow(h, months, transactions))
+    .map((h) => getHypothesisMonthlyFlow(h, months, transactions, categories))
 
   let baselineBalance = startingBalance
   let adjustedBalance = startingBalance

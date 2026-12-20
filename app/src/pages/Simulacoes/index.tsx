@@ -38,7 +38,16 @@ export default function Simulacoes() {
   const hypotheses = data?.hypotheses ?? []
 
   const points = useMemo(
-    () => (data ? getSimulationProjection(data.transactions, data.accounts, data.hypotheses) : []),
+    () =>
+      data
+        ? getSimulationProjection(
+            data.transactions,
+            data.accounts,
+            data.hypotheses,
+            undefined,
+            data.categories
+          )
+        : [],
     [data]
   )
   const hasActive = hypotheses.some((h) => h.enabled)
