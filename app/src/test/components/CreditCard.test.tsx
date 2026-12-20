@@ -319,8 +319,10 @@ describe('CreditCardPage — M-30: PayInvoiceModal', () => {
 
     // Reference month label key is rendered in the modal
     expect(screen.getByText('creditCard.referenceMonth')).toBeInTheDocument()
-    // A "Month YYYY" string is rendered (exact value depends on today's date vs closingDay)
-    expect(screen.getAllByText(new RegExp(String(today.getFullYear()))).length).toBeGreaterThan(0)
+    // A "Month YYYY" string is rendered — o ano é o do período da fatura, que vira o ano seguinte
+    // quando hoje cai a partir do dia de fechamento em dezembro
+    const { year } = getInvoicePeriod(todayStr, creditAccount.creditMetadata!.closingDay)
+    expect(screen.getAllByText(new RegExp(String(year))).length).toBeGreaterThan(0)
   })
 
   it('only lists non-CREDIT accounts in the Conta selector', () => {
