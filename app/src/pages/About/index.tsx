@@ -17,10 +17,14 @@ import {
   FileCode2,
   BarChart3,
   Sparkles,
+  PiggyBank,
+  CalendarClock,
+  CalendarRange,
 } from 'lucide-react'
 import { useDataStore } from '@/store/useDataStore'
 import { useWorkspaceStore } from '@/store/useWorkspaceStore'
 import { formatCurrency, cn, parseDateLocal } from '@/lib/utils'
+import { CategoryIcon } from '@/lib/categoryIcons'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,6 +39,8 @@ interface GimboStats {
   unitTests: { total: number; passed: number; failed: number; suites: number } | null
   e2eTests: { status: string; failed: number; total?: number; passed?: number } | null
 }
+
+const TOP_CATEGORIES_SHOWN = 8
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -70,9 +76,10 @@ interface StatTileProps {
   value: string
   sub?: string
   shadowClass: string
+  negative?: boolean
 }
 
-function StatTile({ icon, label, value, sub, shadowClass }: StatTileProps) {
+function StatTile({ icon, label, value, sub, shadowClass, negative }: StatTileProps) {
   return (
     <div className={cn('rounded-2xl bg-surface-container p-5', shadowClass)}>
       <div className="flex items-center gap-2 mb-3">
@@ -81,7 +88,9 @@ function StatTile({ icon, label, value, sub, shadowClass }: StatTileProps) {
         </span>
         <span className="label text-on-surface/50">{label}</span>
       </div>
-      <p className="text-2xl font-bold text-on-surface">{value}</p>
+      <p className={cn('text-2xl font-bold', negative ? 'text-tertiary' : 'text-on-surface')}>
+        {value}
+      </p>
       {sub && <p className="mt-1 text-xs text-on-surface/40 truncate">{sub}</p>}
     </div>
   )
@@ -95,6 +104,8 @@ export default function About() {
   const shadowClass = useWorkspaceStore((s) =>
     s.workspace.useAmbientShadows ? 'shadow-card-ambient' : 'shadow-card'
   )
+
+  const currentYear = new Date().getFullYear()
 
   const [devStats, setDevStats] = useState<GimboStats | null>(null)
 
@@ -123,13 +134,54 @@ export default function About() {
     const firstDate = sorted[0]?.date ?? null
     const lastDate = sorted[sorted.length - 1]?.date ?? null
 
-    // Most used category (by expense count)
-    const catCount: Record<string, number> = {}
+    // Expense count per root category (subcategories roll up into their parent)
+    const catById = new Map(data.categories.map((c) => [c.id, c]))
+    const rootCount = new Map<string, number>()
     expenses.forEach((tx) => {
-      catCount[tx.categoryId] = (catCount[tx.categoryId] ?? 0) + 1
+      const cat = catById.get(tx.categoryId)
+      const rootId = cat?.parentId && catById.has(cat.parentId) ? cat.parentId : tx.categoryId
+      rootCount.set(rootId, (rootCount.get(rootId) ?? 0) + 1)
     })
-    const topCatId = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0]
-    const topCat = data.categories.find((c) => c.id === topCatId)
+    const rankedRoots = [...rootCount.entries()].sort((a, b) => b[1] - a[1])
+    const topCategories = rankedRoots.slice(0, TOP_CATEGORIES_SHOWN).map(([id, count]) => ({
+      category: catById.get(id),
+      count,
+      pct: expenses.length ? (100 * count) / expenses.length : 0,
+    }))
+    const otherCount = rankedRoots
+      .slice(TOP_CATEGORIES_SHOWN)
+      .reduce((sum, [, count]) => sum + count, 0)
+
+    // Transactions per year (future installments included, flagged in the chart)
+    const yearCount = new Map<number, number>()
+    txs.forEach((tx) => {
+      const year = parseDateLocal(tx.date).getFullYear()
+      yearCount.set(year, (yearCount.get(year) ?? 0) + 1)
+    })
+    const years = [...yearCount.keys()].sort((a, b) => a - b)
+    const txPerYear: { year: number; count: number }[] = []
+    for (let y = years[0]; y <= years[years.length - 1]; y++) {
+      txPerYear.push({ year: y, count: yearCount.get(y) ?? 0 })
+    }
+
+    // Busiest weekday and day of month (by expense count)
+    const weekdayCount = new Array<number>(7).fill(0)
+    const monthDayCount = new Array<number>(32).fill(0)
+    expenses.forEach((tx) => {
+      const d = parseDateLocal(tx.date)
+      weekdayCount[d.getDay()]++
+      monthDayCount[d.getDate()]++
+    })
+    const topWeekday = weekdayCount.indexOf(Math.max(...weekdayCount))
+    const topMonthDay = monthDayCount.indexOf(Math.max(...monthDayCount))
+
+    // Most used account (by transaction count, any type)
+    const accountCount: Record<string, number> = {}
+    txs.forEach((tx) => {
+      accountCount[tx.accountId] = (accountCount[tx.accountId] ?? 0) + 1
+    })
+    const topAccountEntry = Object.entries(accountCount).sort((a, b) => b[1] - a[1])[0]
+    const topAccount = data.accounts.find((a) => a.id === topAccountEntry?.[0])
 
     // Hottest spending month
     const monthTotals: Record<string, number> = {}
@@ -159,9 +211,17 @@ export default function About() {
       totalExpenses,
       firstDate,
       lastDate,
-      topCat,
-      topCatCount: topCatId ? catCount[topCatId] : 0,
+      topCategories,
+      otherCategoriesPct: expenses.length ? (100 * otherCount) / expenses.length : 0,
       hottestMonth,
+      txPerYear,
+      expenseCountForDays: expenses.length,
+      topWeekday: { day: topWeekday, count: weekdayCount[topWeekday] },
+      topMonthDay: { day: topMonthDay, count: monthDayCount[topMonthDay] },
+      topAccount,
+      topAccountCount: topAccountEntry?.[1] ?? 0,
+      savingsRate: totalIncome > 0 ? (100 * (totalIncome - totalExpenses)) / totalIncome : null,
+      netTotal: totalIncome - totalExpenses,
       biggestExpense,
       installmentGroups: parentIds.size,
       accountCount: data.accounts.length,
@@ -179,6 +239,15 @@ export default function About() {
       year: 'numeric',
     })
   }
+
+  const formatWeekday = (day: number) => {
+    // 2023-01-01 was a Sunday, so day 0..6 maps straight onto Sunday..Saturday
+    const name = new Date(2023, 0, 1 + day).toLocaleDateString('pt-BR', { weekday: 'long' })
+    return name.charAt(0).toUpperCase() + name.slice(1)
+  }
+
+  const pctOfExpenses = (count: number, total: number) =>
+    total > 0 ? `${((100 * count) / total).toFixed(1)}% ${t('about.ofExpenses')}` : undefined
 
   if (!data || !usage) return null
 
@@ -320,22 +389,114 @@ export default function About() {
           />
         </div>
 
-        {usage.topCat && (
-          <div
-            className={cn(
-              'rounded-2xl bg-surface-container p-5 flex items-center gap-4',
-              shadowClass
-            )}
-          >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary text-lg">
-              {usage.topCat.icon}
-            </span>
-            <div className="min-w-0">
-              <p className="label text-on-surface/50">{t('about.topCategory')}</p>
-              <p className="text-base font-semibold text-on-surface">{usage.topCat.name}</p>
-              <p className="text-xs text-on-surface/40">
-                {usage.topCatCount} {t('about.entries')}
-              </p>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <StatTile
+            icon={<PiggyBank size={14} strokeWidth={2} />}
+            label={t('about.savingsRate')}
+            value={
+              usage.savingsRate !== null
+                ? `${usage.savingsRate.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+                : '—'
+            }
+            sub={`${t('about.netBalance')} ${formatCurrency(usage.netTotal)}`}
+            negative={usage.netTotal < 0}
+            shadowClass={shadowClass}
+          />
+          <StatTile
+            icon={<Wallet size={14} strokeWidth={2} />}
+            label={t('about.topAccount')}
+            value={usage.topAccount?.name ?? '—'}
+            sub={
+              usage.topAccount
+                ? `${usage.topAccountCount.toLocaleString('pt-BR')} ${t('about.entries')}`
+                : undefined
+            }
+            shadowClass={shadowClass}
+          />
+          <StatTile
+            icon={<CalendarClock size={14} strokeWidth={2} />}
+            label={t('about.topWeekday')}
+            value={formatWeekday(usage.topWeekday.day)}
+            sub={pctOfExpenses(usage.topWeekday.count, usage.expenseCountForDays)}
+            shadowClass={shadowClass}
+          />
+          <StatTile
+            icon={<CalendarRange size={14} strokeWidth={2} />}
+            label={t('about.topMonthDay')}
+            value={`${t('about.day')} ${usage.topMonthDay.day}`}
+            sub={pctOfExpenses(usage.topMonthDay.count, usage.expenseCountForDays)}
+            shadowClass={shadowClass}
+          />
+        </div>
+
+        {usage.txPerYear.length > 1 && (
+          <div className={cn('rounded-2xl bg-surface-container p-6 space-y-4', shadowClass)}>
+            <div className="flex items-center justify-between">
+              <p className="label text-on-surface/50">{t('about.txPerYear')}</p>
+              <span className="text-xs text-on-surface/30">{t('about.futureHint')}</span>
+            </div>
+            <div className="flex h-40 items-end gap-1.5">
+              {usage.txPerYear.map(({ year, count }) => {
+                const max = Math.max(...usage.txPerYear.map((y) => y.count))
+                const isFuture = year > currentYear
+                return (
+                  <div
+                    key={year}
+                    className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
+                  >
+                    <span className="text-[10px] tabular-nums text-on-surface/40">
+                      {count.toLocaleString('pt-BR')}
+                    </span>
+                    <div
+                      className={cn('w-full rounded-t-md bg-primary', isFuture && 'opacity-30')}
+                      style={{ height: `${Math.max((count / max) * 100, count > 0 ? 2 : 0)}%` }}
+                      title={`${year}: ${count.toLocaleString('pt-BR')} ${t('about.entries')}`}
+                    />
+                    <span className="text-[10px] tabular-nums text-on-surface/50">{year}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {usage.topCategories.length > 0 && (
+          <div className={cn('rounded-2xl bg-surface-container p-6 space-y-4', shadowClass)}>
+            <p className="label text-on-surface/50">{t('about.categoryShare')}</p>
+            <div className="space-y-3">
+              {usage.topCategories.map(({ category, count, pct }) => (
+                <div key={category?.id ?? 'unknown'} className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-white"
+                      style={{ backgroundColor: category?.color }}
+                    >
+                      <CategoryIcon name={category?.icon ?? ''} size={14} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-on-surface">
+                      {category?.name ?? '—'}
+                    </span>
+                    <span className="text-xs text-on-surface/40 tabular-nums">
+                      {count.toLocaleString('pt-BR')} {t('about.entries')}
+                    </span>
+                    <span className="w-12 text-right text-sm font-semibold tabular-nums text-on-surface">
+                      {pct.toFixed(1)}%
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-low">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{ width: `${pct}%`, backgroundColor: category?.color }}
+                    />
+                  </div>
+                </div>
+              ))}
+              {usage.otherCategoriesPct > 0 && (
+                <div className="flex items-center justify-between pt-1 text-xs text-on-surface/50">
+                  <span>{t('about.otherCategories')}</span>
+                  <span className="tabular-nums">{usage.otherCategoriesPct.toFixed(1)}%</span>
+                </div>
+              )}
             </div>
           </div>
         )}
