@@ -29,8 +29,9 @@ Workflow de desenvolvimento IA + humano definido em `plan/RULES.md`.
 | Requisitos de produto | `plan/PRD.md` | Features F-1 a F-30, critérios de aceite |
 | Backlog | `plan/BACKLOG.md` | Só itens em aberto, por área, e o próximo ID livre de cada prefixo |
 | Workflow | `plan/RULES.md` | SDLC, cerimônias, divisão de responsabilidades |
-| Sistema de design | `design/DESIGN.md` | Cores, tipografia, espaçamento, sombras, componentes (fonte única) |
-| Filosofia da v2 | `plan/V2.md` | O que a interface v2 decide e o que ainda está em aberto — ler antes de qualquer tela da v2 |
+| Sistema de design (v1) | `design/DESIGN.md` | Cores, tipografia, espaçamento, sombras, componentes da v1 |
+| Sistema de design (v2) | `design/DESIGN-v2.md` | Tokens, componentes, gráficos, voz e armadilhas de implementação da v2 |
+| Filosofia da v2 | `plan/V2.md` | Filosofia, critérios de tela e decisões de produto — ler antes de qualquer tela da v2 |
 
 **Regras de domínio** (`plan/domain/`) — decisões de produto que o código ainda implementa e cita
 em comentários; consultar quando a tarefa tocar o módulo:
@@ -86,8 +87,9 @@ Sempre `t(\`accounts.${type.toLowerCase()}\`)`. Nunca exibir enum bruto.
 
 A v2 é outra forma de **consumir** os mesmos dados — mesmo modelo, mesmo cofre — e roda em
 `/v2/*` (`src/v2/`, carregada por `React.lazy`) em paralelo à v1, sem mexer nela. Detalhes em
-`ARCHITECTURE.md` → "Interfaces v1 e v2"; filosofia de produto em `plan/V2.md` (as perguntas em
-aberto ali são do mantenedor — não presumir respostas); itens no prefixo `V2` do `BACKLOG.md`.
+`ARCHITECTURE.md` → "Interfaces v1 e v2"; filosofia de produto e critérios de tela em `plan/V2.md`
+(o que não estiver respondido ali é pergunta ao mantenedor — não presumir); visual em
+`design/DESIGN-v2.md`, sem misturar com o `DESIGN.md`; itens no prefixo `V2` do `BACKLOG.md`.
 - `src/v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e `shell/` — **nunca** de
   `pages/` nem dos componentes visuais da v1 (exceção: `ErrorBoundary`).
 - Regra de negócio que a v2 precisar e hoje vive numa página da v1 é **extraída para `lib/`**, não
@@ -95,6 +97,13 @@ aberto ali são do mantenedor — não presumir respostas); itens no prefixo `V2
 - Banners de backup/sync, toasts e telemetria vivem em `shell/` (`V2-01`) — todo layout novo usa
   `useAppShell()` + `<AppShellOverlays>`, senão perde esses avisos sem dar erro.
 - **Schema só aditivo** enquanto a v1 existir: as duas interfaces abrem o mesmo banco.
+- **Regras que diferem da v1** (`V2.md` §5.1) — os trechos deste arquivo sobre limite de cartão,
+  Caixinhas e Quadrantes descrevem a v1:
+  - limite disponível desconta a fatura atual **e todo lançamento futuro** no cartão, e pode ficar
+    negativo;
+  - caixinha não tem tipo (receitas − despesas vinculadas) e as dos Quadrantes não são listadas.
+- Antes do primeiro componente, ler `DESIGN-v2.md` §12.3 (`cn()` descarta as classes de
+  tipografia; `dark:` segue o sistema operacional, não o tema do app).
 
 ### Caminhos de persistência (SQLite/OPFS)
 
@@ -230,7 +239,7 @@ cd app && npx playwright test      # opcional local, obrigatório no CI
 2. Ler `plan/BACKLOG.md` para estado atual de bugs e melhorias
 3. Ler `plan/PRD.md` se a tarefa envolver produto/features novas
 4. Ler `plan/ARCHITECTURE.md` se a tarefa envolver arquitetura/persistência/sync
-5. Se a tarefa for da **interface v2**: ler `plan/V2.md`
+5. Se a tarefa for da **interface v2**: ler `plan/V2.md` e, se houver tela, `design/DESIGN-v2.md`
 6. Se a tarefa tocar cartão, Saúde Financeira, Caixinhas ou métricas: ler o documento
    correspondente em `plan/domain/`. Se for do épico **CS (sync multi-dispositivo)**: as decisões
    já foram tomadas (ver "Roadmap de Sync" abaixo e `ARCHITECTURE.md`), não reabrir o leque de
