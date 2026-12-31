@@ -616,12 +616,12 @@ O componente mais importante da v2. Desktop: modal de 672. Celular: painel "Capt
   ou "Salvar transferência" no celular.
 - **[Canônico]** Parcelamento é sempre mensal; recorrência é semanal, quinzenal ou mensal, com data
   final opcional. Ignore "Semanas", "Anos" e "Anual" dos mockups: o modelo não tem essas opções.
-- **Edição de série:** pergunta "Só este", "Este e os próximos" ou "Todos". No celular, a série é
+- **Edição e exclusão de série:** pergunta "Só este" ou "Este e os próximos". No celular, a série é
   somente leitura, com a nota "editar a série é melhor no computador".
 - **Preenchido pelo Assistente:** faixa no topo, "Preenchido pelo Assistente — revise antes de
   salvar", com selo de onde rodou.
-- **Aportar e Resgatar** abrem este formulário com a caixinha vinculada e o tipo escolhido (receita
-  ou despesa). Não existe painel próprio. No desktop, o detalhe da caixinha também permite vincular
+- **Aportar e Resgatar** abrem este formulário com a caixinha vinculada, como transferência para a
+  conta da caixinha ou a partir dela (`plan/v2/PRD.md` §2.5). Não existe painel próprio. No desktop, o detalhe da caixinha também permite vincular
   lançamentos já existentes.
 - Ao salvar: fecha e mostra toast com "Ver".
 
@@ -1024,10 +1024,12 @@ As telas usam a escala do Tailwind 3 com nomes próprios. **Os nomes de raio mud
 ### 12.4 Regras de domínio que a interface não pode contrariar
 
 - Saldo vem de `computeAccountBalances()`; nunca de `acc.balance`.
-- **Limite disponível = limite − fatura atual em aberto − tudo que é futuro no cartão** (parcelas,
+- **Limite disponível = limite − fatura fechada a pagar − fatura atual − tudo que é futuro no
+  cartão** (`plan/v2/PRD.md` §2.2; parcelas,
   recorrências e avulsos ainda não pagos). Difere da v1. Pode ficar negativo: mostre `− R$ x` em
   `error`, com a barra cheia e a composição visível.
-- **Caixinha não tem tipo.** As geradas pelos Quadrantes não são listadas. Valor atual = receitas − despesas vinculadas; a meta é um alvo, sem
+- **Caixinha não tem tipo.** As geradas pelos Quadrantes não são listadas. Valor atual = aportes − resgates na conta
+  dela (`plan/v2/PRD.md` §2.5); a meta é um alvo, sem
   "estouro"; o prazo é opcional.
 - **Simulações** altera só fluxo de caixa e saldo das contas, nunca o patrimônio.
 - Datas com `parseDateLocal()`. Fluxo de caixa com `getEffectiveCashFlowDate`; categoria com
@@ -1061,6 +1063,9 @@ Tomadas em 2026-12-31. Prevalecem sobre os mockups, que ainda não foram ajustad
 | 13.3 | **O bloco "2 de 4" da Visão Geral sai**, com sua margem de segurança. No lugar entra "Últimos 7 dias", como no Início do celular |
 | 13.4 | **Caixinha mostra o emoji.** A cor da categoria e a cor da caixinha não são usadas |
 | 13.5 | **Layout de celular abaixo de 1024 px**; de desktop a partir daí |
+| 13.6 | **Lançamentos mostra só caixa:** as compras de cartão dos mockups não entram na lista |
+| 13.7 | **Topo da Visão Geral:** Saldo hoje, Faturas em aberto e Previsto no fim do mês |
+| 13.8 | **Sem Assistente até a última fase:** barra inferior com três itens e barra de comando só com busca |
 
 **Telas que faltam no Stitch:** valores ocultos, erros de formulário, boas-vindas e erro
 genérico. As propostas de §7.6, §9.1 e §9.5 valem até lá.
