@@ -25,7 +25,7 @@ comentários de código.
 | `NW` | Patrimônio Líquido | NW-11 |
 | `HY` | Boot/hidratação | HY-22 |
 | `SEC` | Segurança | SEC-19 |
-| `V2` | Interface v2 | V2-06 |
+| `V2` | Interface v2 | V2-07 |
 
 ## Bugs
 
@@ -104,3 +104,4 @@ o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfa
 | V2-01 | **Extrair o comportamento comum do `AppLayout` para `shell/`.** Banners de backup/sync, toasts, boas-vindas, telemetria e `PerfPanel` saíram do layout da v1 para `shell/useAppShell.ts` + `shell/AppShellOverlays.tsx`, para que a v2 não perca esses avisos. Regra de um banner por vez virou `activeBanner`, com a mesma prioridade. Sem mudança visual na v1. | resolvido (2026-12-10) |
 | V2-02 | **Rota `/v2` com layout próprio e tela inicial.** `src/v2/` (`V2App`, `V2Layout`, `screens/Home` com "Hello v2!" centralizado), carregado por `React.lazy` só com o cofre carregado. E2E em `e2e/v2.spec.ts`. | resolvido (2026-12-10) |
 | V2-03 | **`noindex` em `/v2` e documentação.** `X-Robots-Tag` em `public/_headers`; seção "Interfaces v1 e v2" em `ARCHITECTURE.md`; regras de import e de schema aditivo no `CLAUDE.md`. | resolvido (2026-12-10) |
+| V2-06 | **Sistema de design da v2.** `design/DESIGN-v2.md`, derivado das telas de desktop, modo escuro e celular: tokens prontos para o Tailwind 4, componentes, estados, gráficos, voz, armadilhas de implementação e índice das telas. Decisões de produto registradas em `plan/V2.md` §5. Sem código. | resolvido (2026-12-31) |
