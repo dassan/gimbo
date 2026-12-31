@@ -5,7 +5,7 @@
 > real no `DataFile`, CRUD via `useDataStore`, telas reais em `pages/Budgets/*` sem `mock.ts`,
 > receita "Quadrantes" automática, sync/merge multi-dispositivo, dados de demo e testes E2E). A
 > branch `dassan/caixinhas` já foi mergeada em `main` (PR #10) e não existe mais separadamente.
-> Última atualização: 2026-08-12 (ver `plan/BACKLOG.md`, seção "Caixinhas — F-30", para o histórico
+> Última atualização: 2026-08-12 (ver `plan/v1/BACKLOG.md`, seção "Caixinhas — F-30", para o histórico
 > completo de resolução). O restante deste documento é o registro histórico das decisões de
 > produto/UX que guiaram a implementação — continua válido como referência de "por quê".
 
@@ -242,7 +242,7 @@ a v1:
   card exibe o período abaixo do nome e a informação ficaria duplicada.
 - **Emoji e cor dos 4 quadrantes (2026-08-10)**: fixos, não escolhidos pelo usuário. Emoji numérico
   por slot — 1️⃣/2️⃣/3️⃣/4️⃣, batendo com `recipeSlot` — e uma única cor neutra compartilhada pelos 4,
-  `#6B7280` (Bambu 600, já usada como cor secundária/estrutural em `design/DESIGN.md` e em
+  `#6B7280` (Bambu 600, já usada como cor secundária/estrutural em `design/v1/DESIGN.md` e em
   `mock.ts` na categoria "Serviços"). A cor única (em vez de uma por caixinha, como nas manuais)
   sinaliza visualmente "isto foi gerado pelo sistema", distinto das cores escolhidas à mão pelo
   usuário nas caixinhas comuns.
@@ -350,7 +350,7 @@ ver revisão em §5.6.
   motivo (ex.: "Sem histórico suficiente no Quadrante 2 para sugerir uma meta — defina o valor
   manualmente."). Nunca sugere R$ 0 nem bloqueia a criação do lote.
 
-> **Resolvido em 2026-08-24 (`BX-12`, ver `plan/BACKLOG.md`).** Um ponto de "É sugestão, não
+> **Resolvido em 2026-08-24 (`BX-12`, ver `plan/v1/BACKLOG.md`).** Um ponto de "É sugestão, não
 > automação" acima mereceu uma leitura pragmática na implementação: como a geração do lote mensal já
 > era **automática e silenciosa** desde a `BX-07` (sem nenhuma tela/modal no momento da criação — o
 > usuário só vê/edita a meta depois, abrindo a caixinha), não existe um "campo" para pré-preencher
@@ -433,7 +433,7 @@ ver revisão em §5.6.
 
 ### 6.3 Técnico — quando virar feature real
 
-Rastreamento de execução mora agora no épico **`BX-01` a `BX-11`** em `plan/BACKLOG.md` (aberto
+Rastreamento de execução mora agora no épico **`BX-01` a `BX-11`** em `plan/v1/BACKLOG.md` (aberto
 2026-08-10). Tabela abaixo mantida como registro histórico do que motivou cada item, com o
 apontamento pra fase/item correspondente.
 

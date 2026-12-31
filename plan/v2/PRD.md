@@ -2,11 +2,11 @@
 
 > **Versão inicial: 2026-12-31.** O que cada tela da v2 precisa fazer e como saber que está pronta.
 >
-> - **Por quê** (filosofia e decisões): `plan/V2.md`
-> - **Como se parece:** `design/DESIGN-v2.md`
+> - **Por quê** (filosofia e decisões): `plan/v2/V2.md`
+> - **Como se parece:** `design/v2/DESIGN.md`
 > - **Em que ordem e por quem:** `plan/v2/BACKLOG.md`
 >
-> O `plan/PRD.md` (F-1 a F-30) descreve a v1. A v2 cobre as mesmas funções, exceto Quadrantes; este
+> O `plan/v1/PRD.md` (F-1 a F-30) descreve a v1. A v2 cobre as mesmas funções, exceto Quadrantes; este
 > documento registra só o que muda ou precisa ser definido. Se algo não estiver aqui nem nos
 > documentos acima, a IA pergunta ao mantenedor.
 
@@ -100,7 +100,7 @@ Três partes, separadas pelo **período da fatura** (`getTxInvoicePeriod`), nunc
 
 ## 3. Telas
 
-Todo item precisa também passar no "Pronto para revisão" do `DESIGN-v2.md` §12.5.
+Todo item precisa também passar no "Pronto para revisão" do `design/v2/DESIGN.md` §12.5.
 
 ### 3.1 Visão Geral (computador) e Início (celular)
 

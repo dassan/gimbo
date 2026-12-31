@@ -1,5 +1,8 @@
-# Backlog
+# Backlog — v1 e base comum
 
+> Itens da interface v1 e do que as duas interfaces usam: sync, segurança, armazenamento e motores de
+> cálculo. Itens da interface v2 (`V2-XX`) ficam em `plan/v2/BACKLOG.md`.
+>
 > **Só itens em aberto.** Tudo o que foi resolvido, aceito ou descartado até 2026-12-10 — com as
 > notas de contexto, decisões e diários de cada épico — está em
 > `plan/archive/BACKLOG-ate-2026-12.md`. Ao resolver um item daqui, registre a resolução na própria
@@ -103,5 +106,5 @@ o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfa
 | V2-01 | **Extrair o comportamento comum do `AppLayout` para `shell/`.** Banners de backup/sync, toasts, boas-vindas, telemetria e `PerfPanel` saíram do layout da v1 para `shell/useAppShell.ts` + `shell/AppShellOverlays.tsx`, para que a v2 não perca esses avisos. Regra de um banner por vez virou `activeBanner`, com a mesma prioridade. Sem mudança visual na v1. | resolvido (2026-12-10) |
 | V2-02 | **Rota `/v2` com layout próprio e tela inicial.** `src/v2/` (`V2App`, `V2Layout`, `screens/Home` com "Hello v2!" centralizado), carregado por `React.lazy` só com o cofre carregado. E2E em `e2e/v2.spec.ts`. | resolvido (2026-12-10) |
 | V2-03 | **`noindex` em `/v2` e documentação.** `X-Robots-Tag` em `public/_headers`; seção "Interfaces v1 e v2" em `ARCHITECTURE.md`; regras de import e de schema aditivo no `CLAUDE.md`. | resolvido (2026-12-10) |
-| V2-06 | **Sistema de design da v2.** `design/DESIGN-v2.md`, derivado das telas de desktop, modo escuro e celular: tokens prontos para o Tailwind 4, componentes, estados, gráficos, voz, armadilhas de implementação e índice das telas. Decisões de produto registradas em `plan/V2.md` §5. Sem código. | resolvido (2026-12-31) |
-| V2-05 | **`plan/V2.md` — filosofia de produto da v2.** Perguntas da seção 3 respondidas e critérios de tela (seção 4) aprovados pelo mantenedor. | resolvido (2026-12-31) |
+| V2-06 | **Sistema de design da v2.** `design/v2/DESIGN.md`, derivado das telas de desktop, modo escuro e celular: tokens prontos para o Tailwind 4, componentes, estados, gráficos, voz, armadilhas de implementação e índice das telas. Decisões de produto registradas em `plan/v2/V2.md` §5. Sem código. | resolvido (2026-12-31) |
+| V2-05 | **`plan/v2/V2.md` — filosofia de produto da v2.** Perguntas da seção 3 respondidas e critérios de tela (seção 4) aprovados pelo mantenedor. | resolvido (2026-12-31) |

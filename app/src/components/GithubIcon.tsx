@@ -1,6 +1,6 @@
 // `lucide-react` removeu ícones de marca (GitHub incluso) — este é o octicon `mark-github`
 // oficial (MIT, github/octicons), redesenhado como `fill="currentColor"` pra herdar cor do
-// contexto, no mesmo espírito dos ícones Lucide usados no resto do app (ver `design/DESIGN.md`
+// contexto, no mesmo espírito dos ícones Lucide usados no resto do app (ver `design/v1/DESIGN.md`
 // §9 "Iconografia").
 export interface GithubIconProps {
   size?: number

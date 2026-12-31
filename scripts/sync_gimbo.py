@@ -52,7 +52,7 @@ Decisoes de projeto (acordadas):
     NAO editado pelo usuario, entao repeticao ali e evidencia real). O criterio de valor (nao
     so descricao+conta, como na v1) e o que separa uma conta fixa de uma coincidencia de
     compras do dia a dia — validado contra o cofre real do usuario antes de reimplementar (ver
-    M-93/B-41 em plan/BACKLOG.md para os dados). Serie que nao bate os criterios fica sem
+    M-93/B-41 em plan/v1/BACKLOG.md para os dados). Serie que nao bate os criterios fica sem
     vinculo, igual ao comportamento antigo — inclusive quando o Organizze simplesmente nao
     agenda aquela descricao futuro o bastante para formar um padrao (ex.: ultimo salario antes
     de sair do emprego).

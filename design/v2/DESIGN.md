@@ -1,9 +1,9 @@
 # Gimbo Design System — v2
 
 > Sistema visual da interface v2 (`/v2/*`, `src/v2/`). Fonte única para cores, tipografia,
-> componentes e padrões de tela da v2. `design/DESIGN.md` continua valendo para a v1.
+> componentes e padrões de tela da v2. `design/v1/DESIGN.md` continua valendo para a v1.
 >
-> - **Filosofia e decisões de produto:** `plan/V2.md`
+> - **Filosofia e decisões de produto:** `plan/v2/V2.md`
 > - **Telas:** projeto Stitch privado **Gimbo-v2** (índice em §14)
 >
 > **Dados pessoais:** as telas do Stitch não são públicas e podem conter dados reais. Nunca copie
@@ -47,7 +47,7 @@ protagonistas.
 
 Não misture os dois sistemas na mesma tela.
 
-| Aspecto | v1 (`DESIGN.md`) | v2 |
+| Aspecto | v1 (`design/v1/DESIGN.md`) | v2 |
 | :--- | :--- | :--- |
 | Primária | `#2D6A4F` | `#023727` |
 | Acento | Âmbar `#D4A017` | Cobre `#C26D2D` / `#954A08` |

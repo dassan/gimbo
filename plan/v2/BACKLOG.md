@@ -2,7 +2,7 @@
 
 > **Versão inicial: 2026-12-31.** Ordem de implementação, itens e forma de trabalho com agentes. Os
 > requisitos de cada item estão em `plan/v2/PRD.md`. Bugs e melhorias da v1 continuam em
-> `plan/BACKLOG.md`.
+> `plan/v1/BACKLOG.md`.
 >
 > **Próximo ID livre: `V2-33`.** Tamanho: P, M ou G, relativo, para dividir o trabalho.
 
@@ -29,7 +29,7 @@ Fase 4  Assistente        teste, decisão e só então itens novos
 |---|---|---|---|---|
 | V2-08 | **Tema e fonte.** `v2/theme.css`, `data-ui="v2"` no `<html>`, Figtree hospedada, `cn()` com os tokens de texto e teste. A v1 não muda | V2-07 | P | aberto |
 | V2-09 | **`Icon`, `Money` e valores ocultos.** Subconjunto do Material Symbols com teste de divergência; `Money` como único formatador; tradução dos ícones de categoria | V2-08 | M | aberto |
-| V2-10 | **Componentes base** em `v2/ui/` (`DESIGN-v2.md` §12.5, passo 2) e galeria só de desenvolvimento em `/v2/dev/ui`. **Aprovação visual do mantenedor** antes de seguir | V2-09 | G | aberto |
+| V2-10 | **Componentes base** em `v2/ui/` (`design/v2/DESIGN.md` §12.5, passo 2) e galeria só de desenvolvimento em `/v2/dev/ui`. **Aprovação visual do mantenedor** antes de seguir | V2-09 | G | aberto |
 | V2-11 | **Modal, painel e avisos.** `Dialog` nas duas formas; toast, faixa e central de notificações próprios da v2, sobre `useAppShell()` | V2-10 | M | aberto |
 | V2-12 | **Navegação e período.** Barra lateral, barra inferior, cabeçalho, seletor de período e a conta de períodos em `lib/`. Item sem tela na v2 abre a v1 | V2-11 | M | aberto |
 | V2-13 | **Motor de saldo de hoje**, usado também para corrigir o `B-45` na v1 | V2-07 | P | aberto |
@@ -72,7 +72,7 @@ Fase 4  Assistente        teste, decisão e só então itens novos
 | ID | Item | Depende de | Tam. | Status |
 |---|---|---|---|---|
 | V2-31 | **Teste de viabilidade, fora do produto.** Lista de perguntas reais em português com a resposta certa; medir acerto, tempo, memória e tamanho do download de modelos locais, no computador e no celular, contra uma API. Dados fictícios | Entrega 2 | M | aberto |
-| V2-32 | **Decidir:** local, API, ambos ou nada. Abrir os itens de implementação, inclusive permissões de rede do app e reconciliação do `CLAUDE.md` e do `PRD.md` | V2-31 | P | aberto |
+| V2-32 | **Decidir:** local, API, ambos ou nada. Abrir os itens de implementação, inclusive permissões de rede do app e reconciliação do `CLAUDE.md` e do `plan/v1/PRD.md` | V2-31 | P | aberto |
 
 ---
 
@@ -87,11 +87,11 @@ fácil de conferir.
 |---|---|
 | **Mantenedor** | Decide produto, aprova o visual, faz o merge |
 | **Agente de implementação** | Um item, uma worktree, um PR |
-| **Agente de revisão** | Outro contexto, sem ver a conversa do primeiro. Confere o PR contra o PRD, o `DESIGN-v2.md` e as restrições do `CLAUDE.md` |
+| **Agente de revisão** | Outro contexto, sem ver a conversa do primeiro. Confere o PR contra o PRD, o `design/v2/DESIGN.md` e as restrições do `CLAUDE.md` |
 
 ### 3.2 Ciclo de um item
 
-1. O agente lê o item, a seção do PRD, o `DESIGN-v2.md` e o mockup da tela.
+1. O agente lê o item, a seção do PRD, o `design/v2/DESIGN.md` e o mockup da tela.
 2. Lista as dúvidas. Decisão de produto para e pergunta; o resto segue.
 3. Motor em `lib/` com teste primeiro; tela depois.
 4. Roda a checagem completa do `CLAUDE.md` e o "Pronto para revisão" do design.
@@ -135,8 +135,8 @@ contra o código de outro.
 
 ```text
 Implemente o item V2-XX de plan/v2/BACKLOG.md.
-Leia antes: CLAUDE.md, plan/V2.md, a seção do item em plan/v2/PRD.md, design/DESIGN-v2.md e o
-mockup da tela (IDs no DESIGN-v2.md §14; salve fora do repositório).
+Leia antes: CLAUDE.md, plan/v2/V2.md, a seção do item em plan/v2/PRD.md, design/v2/DESIGN.md e o
+mockup da tela (IDs no design/v2/DESIGN.md §14; salve fora do repositório).
 Mexa só em: <pastas do item>. Arquivos compartilhados: siga a §3.3 do backlog.
 Se faltar uma decisão de produto, pare e pergunte. Não copie dados dos mockups.
 Pronto = critérios de aceite do PRD + checagem completa verde + capturas no PR.
@@ -171,7 +171,7 @@ Pronto = critérios de aceite do PRD + checagem completa verde + capturas no PR.
 
 ## 6. Resolvidos
 
-`V2-01`, `V2-02`, `V2-03`, `V2-05` e `V2-06`: ver `plan/BACKLOG.md` → "Resolvidos".
+`V2-01`, `V2-02`, `V2-03`, `V2-05` e `V2-06`: ver `plan/v1/BACKLOG.md` → "Resolvidos".
 
 | ID | Entregue |
 |---|---|

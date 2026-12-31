@@ -164,14 +164,17 @@ gimbo/
 │       ├── ci.yml          # type-check → lint → format → testes unitários → build → E2E
 │       └── audit.yml       # auditoria semanal de dependências
 ├── plan/
-│   ├── PRD.md              # Requisitos de produto (features F-1 a F-30)
 │   ├── ARCHITECTURE.md     # Stack, modelo de dados, arquitetura de persistência
-│   ├── BACKLOG.md          # Bugs (B-XX), melhorias (M-XX), cartão (CC-XX), relatórios (R-XX), backup (BK-XX), sync (CS-XX), caixinhas (BX-XX)
 │   ├── RULES.md            # Workflow de desenvolvimento IA + humano
+│   ├── v1/
+│   │   ├── PRD.md          # Requisitos de produto (features F-1 a F-30)
+│   │   └── BACKLOG.md      # Bugs (B-XX), melhorias (M-XX), cartão (CC-XX), relatórios (R-XX), backup (BK-XX), sync (CS-XX), caixinhas (BX-XX)
+│   ├── v2/                 # Nova interface: V2.md (filosofia e decisões), PRD.md e BACKLOG.md (V2-XX)
 │   ├── domain/             # Regras de domínio: cartão, Saúde Financeira, Caixinhas, monitoramento
 │   └── archive/            # Especificações e propostas já concluídas (histórico, não normativo)
 ├── design/
-│   └── DESIGN.md            # Sistema de design "Fluid Ledger" (fonte única)
+│   ├── v1/DESIGN.md         # Sistema de design da v1 ("Fluid Ledger")
+│   └── v2/DESIGN.md         # Sistema de design da v2
 └── app/
     ├── src/
     │   ├── App.tsx              # Startup, hidratação, route guard, error boundary
@@ -256,7 +259,7 @@ de onboarding, lançamentos, cartão de crédito, caixinhas, persistência e nav
 | `chore:` | Config, CI, dependências |
 
 Referencie o ID relevante quando aplicável: `feat: M-54 barra colapsável de filtro de categoria`.
-IDs são rastreados em [`plan/BACKLOG.md`](plan/BACKLOG.md) (`M-XX` melhorias, `B-XX` bugs, `CC-XX`
+IDs são rastreados em [`plan/v1/BACKLOG.md`](plan/v1/BACKLOG.md) (`M-XX` melhorias, `B-XX` bugs, `CC-XX`
 cartão de crédito, `R-XX` relatórios, `BK-XX`/`CS-XX` backup e sync, `BX-XX` caixinhas).
 
 ### Regras de desenvolvimento (resumo)
@@ -266,7 +269,7 @@ cartão de crédito, `R-XX` relatórios, `BK-XX`/`CS-XX` backup e sync, `BX-XX` 
 - **Sem `TODO` no código** — vira entrada em `BACKLOG.md`
 - **Uma feature por PR** — mantém review e rollback simples
 - **Sem `console.log` em código de produção**
-- Bugs e melhorias são rastreados em [`plan/BACKLOG.md`](plan/BACKLOG.md)
+- Bugs e melhorias são rastreados em [`plan/v1/BACKLOG.md`](plan/v1/BACKLOG.md)
 - Workflow completo documentado em [`plan/RULES.md`](plan/RULES.md)
 
 ---

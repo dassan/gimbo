@@ -8,6 +8,8 @@
 >
 > Arquivados em 2026-12-10. Os links internos entre documentos daqui foram mantidos como estavam
 > e podem apontar para caminhos antigos (ex.: `plan/SPEC.md` em vez de `plan/archive/SPEC.md`).
+> Em 2026-12-31, `plan/PRD.md` e `plan/BACKLOG.md` foram para `plan/v1/`, e `design/DESIGN.md` para
+> `design/v1/`; os documentos daqui ainda citam os caminhos antigos.
 
 | Documento | O que era | Período | Situação / o que substituiu |
 |-----------|-----------|---------|-----------------------------|
@@ -24,7 +26,7 @@
 | `VIDEO_SCRIPT.md` | Roteiro do vídeo institucional (~60s) | 2026-05 | Material de divulgação, fora do desenvolvimento |
 | `BACKLOG-ate-2026-12.md` | Cópia integral do `plan/BACKLOG.md` em 2026-12-10: todos os itens (B, M, CC, R, MB, BK, CS, HY, HE, BX, NW, SEC…), notas de decisão e diários de épico | até 2026-12 | O `BACKLOG.md` ativo mantém só os itens em aberto. Status de HY-01..12, M-88 e BK-09 ficaram desatualizados aqui (ver nota abaixo) |
 | `HISTORY.md` | Seção "Estado Atual" do `CLAUDE.md`: diário de features e investigações | até 2026-12 | Lições condensadas em `CLAUDE.md` → "Armadilhas conhecidas" |
-| `design/*.png` | Mockups originais das telas (dashboard, lançamentos, onboarding, cartão, Saúde Financeira…) | 2026-04 a 2026-06 | O app evoluiu além deles. Fonte atual do design: `design/DESIGN.md` e o próprio app |
+| `design/*.png` | Mockups originais das telas (dashboard, lançamentos, onboarding, cartão, Saúde Financeira…) | 2026-04 a 2026-06 | O app evoluiu além deles. Fonte atual do design: `design/v1/DESIGN.md` e o próprio app |
 
 > **Status desatualizados no BACKLOG arquivado**, deixados como estavam para preservar a cópia
 > integral: `HY-01` a `HY-12` constam como "aberto", mas o próprio épico registrou que nenhum deve
