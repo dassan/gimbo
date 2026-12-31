@@ -87,7 +87,6 @@ o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfa
 | ID | Descrição | Prioridade | Status |
 |----|----|----|----|
 | V2-04 | **Alternar entre v1 e v2, e escolher a interface padrão.** Seletor por dispositivo, em `localStorage` (não em `settings` — é preferência do aparelho, não dado financeiro, e não deve entrar no sync). A troca é navegação na mesma aba (`HY-21`). Decidir junto: para onde vai o `start_url` do PWA instalado e o redirecionamento de `/` quando a preferência for v2. Só faz sentido quando a v2 tiver conteúdo. | baixa | aberto |
-| V2-05 | **`plan/V2.md` — filosofia de produto da v2.** Versão inicial publicada em 2026-12-10: seção 1 (decidido — a v2 muda o consumo, não o modelo; mesmo cofre; convivência com a v1), inventário factual da v1 (seção 2), perguntas em aberto sobre usuário, eixo de organização, escopo e linguagem visual (seção 3), critérios de tela a derivar (seção 4) e registro de decisões (seção 5). **Falta:** as respostas da seção 3 e o checklist da seção 4 — do mantenedor, não da IA. Fechar quando a seção 4 existir. | alta | parcial (estrutura pronta; respostas pendentes do mantenedor) |
 
 ## Épicos decididos, ainda sem itens
 
@@ -105,3 +104,4 @@ o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfa
 | V2-02 | **Rota `/v2` com layout próprio e tela inicial.** `src/v2/` (`V2App`, `V2Layout`, `screens/Home` com "Hello v2!" centralizado), carregado por `React.lazy` só com o cofre carregado. E2E em `e2e/v2.spec.ts`. | resolvido (2026-12-10) |
 | V2-03 | **`noindex` em `/v2` e documentação.** `X-Robots-Tag` em `public/_headers`; seção "Interfaces v1 e v2" em `ARCHITECTURE.md`; regras de import e de schema aditivo no `CLAUDE.md`. | resolvido (2026-12-10) |
 | V2-06 | **Sistema de design da v2.** `design/DESIGN-v2.md`, derivado das telas de desktop, modo escuro e celular: tokens prontos para o Tailwind 4, componentes, estados, gráficos, voz, armadilhas de implementação e índice das telas. Decisões de produto registradas em `plan/V2.md` §5. Sem código. | resolvido (2026-12-31) |
+| V2-05 | **`plan/V2.md` — filosofia de produto da v2.** Perguntas da seção 3 respondidas e critérios de tela (seção 4) aprovados pelo mantenedor. | resolvido (2026-12-31) |

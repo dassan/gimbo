@@ -458,7 +458,7 @@ cartão e ranking, **6** no celular. `role="progressbar"` com `aria-valuenow` e 
 | Uso | Cores |
 | :--- | :--- |
 | Caixinha | `accent` em andamento; `primary` ao atingir a meta **[Canônico]** |
-| Limite de cartão | `primary` = fatura atual, `accent` = parcelas futuras, trilho = disponível |
+| Limite de cartão | `primary` = fatura atual, `accent` = faturas futuras (rotule "Faturas futuras", não "Parcelas futuras"), trilho = disponível |
 | Saúde | `primary` dentro da meta; `error` fora |
 | Ranking de categorias | Ver §10.2 |
 | Download | `primary` |
@@ -1024,9 +1024,10 @@ As telas usam a escala do Tailwind 3 com nomes próprios. **Os nomes de raio mud
 ### 12.4 Regras de domínio que a interface não pode contrariar
 
 - Saldo vem de `computeAccountBalances()`; nunca de `acc.balance`.
-- **Limite disponível = limite − fatura atual em aberto − faturas futuras.** Difere da v1. Quais
-  lançamentos futuros contam ainda está em aberto (`plan/V2.md` §5.1).
-- **Caixinha não tem tipo.** Valor atual = receitas − despesas vinculadas; a meta é um alvo, sem
+- **Limite disponível = limite − fatura atual em aberto − tudo que é futuro no cartão** (parcelas,
+  recorrências e avulsos ainda não pagos). Difere da v1. Pode ficar negativo: mostre `− R$ x` em
+  `error`, com a barra cheia e a composição visível.
+- **Caixinha não tem tipo.** As geradas pelos Quadrantes não são listadas. Valor atual = receitas − despesas vinculadas; a meta é um alvo, sem
   "estouro"; o prazo é opcional.
 - **Simulações** altera só fluxo de caixa e saldo das contas, nunca o patrimônio.
 - Datas com `parseDateLocal()`. Fluxo de caixa com `getEffectiveCashFlowDate`; categoria com
