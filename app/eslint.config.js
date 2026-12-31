@@ -40,7 +40,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['e2e/**/*.ts', 'playwright.config.ts', 'vitest.config.ts'],
+    files: ['e2e/**/*.ts', 'playwright.config.ts', 'vitest.config.ts', 'devPort.ts'],
     extends: [js.configs.recommended, tseslint.configs.recommended, prettier],
     languageOptions: {
       ecmaVersion: 2020,

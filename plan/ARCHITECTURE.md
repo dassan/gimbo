@@ -48,14 +48,15 @@
 MyFinanceApp/
 ├── .github/workflows/           # CI (ci.yml) + auditoria semanal (audit.yml)
 ├── plan/
-│   ├── PRD.md                   # Requisitos de produto (features F-1 a F-30)
-│   ├── BACKLOG.md               # Bugs (B-XX), melhorias (M-XX), cartão (CC-XX), relatórios (R-XX)
 │   ├── RULES.md                 # Workflow IA + humano
 │   ├── ARCHITECTURE.md          # Este arquivo
+│   ├── v1/                      # PRD (F-1 a F-30) e BACKLOG da v1 e da base comum
+│   ├── v2/                      # V2 (filosofia e decisões), PRD e BACKLOG (V2-XX)
 │   ├── domain/                  # CREDIT_CARD, FINANCIAL_HEALTH, BUDGETS, MONITORING
 │   └── archive/                 # SPEC, STORAGE, sync, relatórios, telemetria, mockups… (histórico)
 ├── design/
-│   └── DESIGN.md                 # Sistema de design "Fluid Ledger" (fonte única)
+│   ├── v1/DESIGN.md              # Sistema de design da v1 ("Fluid Ledger")
+│   └── v2/DESIGN.md              # Sistema de design da v2
 ├── app/
 │   ├── src/
 │   │   ├── main.tsx              # Entry point (StrictMode + i18n)
@@ -147,7 +148,7 @@ Ação do usuário
 
 > **M-73 (2026-08-21):** até então, toda mutação chamava `storage.replaceAll(data)` — reescrita
 > completa de todas as tabelas, incluindo `transactions` inteira, linha por linha. Pra um cofre
-> real de ~25 mil transações isso chegava a ~1 minuto por salvamento (`plan/BACKLOG.md`,
+> real de ~25 mil transações isso chegava a ~1 minuto por salvamento (`plan/v1/BACKLOG.md`,
 > detalhes completos). `replaceAll()` continua existindo — usado por import, restauração de
 > backup e merge de sync (`lib/cloudSync/{syncService,folderSyncService}.ts`, que chamam direto,
 > fora de `mutate()` — exceção reconhecida) — só deixou de ser o caminho comum de toda mutação.
@@ -344,7 +345,7 @@ Módulos implementados em `src/lib/cloudSync/`: `merge.ts` (Fase 0), `folderSync
 mais `syncService.ts`/`syncScheduler.ts`/`deviceId.ts`/`provider.ts` (orquestração comum a todas as
 fases via a interface `CloudProvider`). **Fase 3 (Dropbox)** ainda não tem módulo — `dropboxAuth.ts`/
 `dropboxDrive.ts` não existem no código, só implementariam `CloudProvider` quando `CS-11`/`CS-12`
-forem iniciados. Ver itens `CS-01` a `CS-20` em `plan/BACKLOG.md`.
+forem iniciados. Ver itens `CS-01` a `CS-20` em `plan/v1/BACKLOG.md`.
 
 ---
 
@@ -599,7 +600,7 @@ data: DataFile | null   // null = sem cofre criado (route guard → /onboarding)
 
 > **M-73 (2026-08-21):** `debouncedReplaceAll()` virou `debouncedApplyMutation()` — persiste por
 > diff, não mais reescrevendo `transactions` inteira a cada mutação. Detalhes completos em
-> `plan/BACKLOG.md` (`M-73`); resumo abaixo.
+> `plan/v1/BACKLOG.md` (`M-73`); resumo abaixo.
 
 ```typescript
 function mutate(state, fn: (data: DataFile) => void, actionName?: string) {
@@ -729,7 +730,7 @@ qualquer página continua no `ErrorBoundary` de cada layout.
 
 A v2 é uma nova forma de **consumir** os dados, não um modelo de dados novo: roda em `/v2/*`, na
 mesma origem e sobre o **mesmo cofre** que a v1 (OPFS é por origem, não por rota). As duas
-convivem até a v2 assumir. Filosofia de produto e decisões de UX: `plan/V2.md`.
+convivem até a v2 assumir. Filosofia de produto e decisões de UX: `plan/v2/V2.md`.
 
 - **Montagem:** `App.tsx` registra `/v2/*` só com o cofre carregado, via `React.lazy` → chunk
   próprio (`V2App-*.js`), que quem usa só a v1 não baixa. Sem cofre, `/v2` cai no `*` e vai para
@@ -943,12 +944,15 @@ para deploys públicos de demonstração (sem persistência).
 
 - Ambiente: `jsdom`, setup: `src/test/setup.ts`
 - Factories: `makeDataFile()`, `makeCreditAccount()`, `makeInstallmentGroup()`, `makeBudget()`
-- Threshold: 80% linhas e funções para arquivos críticos
+- Cofre fictício completo da v2: `buildAnaSouza()` (`src/test/fixtures/anaSouza.ts`), com relógio fixo em `ANA_TODAY`
+- Threshold: 80% linhas e funções **por arquivo**, em `src/lib/` inteira e `useDataStore.ts` (exceções antigas listadas em `vitest.config.ts`)
 
 ### Testes E2E (Playwright)
 
 - Specs: `authStorage.spec.ts`, `budgets.spec.ts`, `creditCard.spec.ts`, `importSafety.spec.ts`, `landing.spec.ts`, `mobile.spec.ts`, `mutationDelta.spec.ts` (M-73), `onboarding.spec.ts`, `perfMonitor.spec.ts` (M-71/72/73), `persistence.spec.ts`, `transaction.spec.ts`
 - Em `DEV`, `window.__storage.replaceAll(data)` é usado para semear o SQLite antes de cada cenário (ver `services/storage/index.ts`)
+- Porta: 5173 no checkout principal; em worktree, uma própria (`app/devPort.ts`, `GIMBO_DEV_PORT` para forçar)
+- CI: specs `e2e/v2*` em todo PR; suíte completa no push para o `main`
 
 ### Scripts de Qualidade
 

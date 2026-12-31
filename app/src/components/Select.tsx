@@ -5,7 +5,7 @@ import { useIsMobile } from '@/hooks/useIsMobile'
 import MobileSheet from '@/components/MobileSheet'
 
 // dassan/ui-adjustments: on mobile, a native <select> opens the OS's own options sheet — dark
-// theme, red/orange accent — which clashes with design/DESIGN.md. Desktop's native dropdown is
+// theme, red/orange accent — which clashes with design/v1/DESIGN.md. Desktop's native dropdown is
 // plain enough to leave alone, so only the mobile trigger is replaced with a themed bottom sheet
 // (same pattern DatePicker already uses for its own mobile/desktop split).
 

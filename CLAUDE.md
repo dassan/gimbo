@@ -21,17 +21,20 @@ Workflow de desenvolvimento IA + humano definido em `plan/RULES.md`.
 
 ## Documentação Técnica
 
-**Documentos vivos** — base do trabalho do dia a dia:
+**Documentos vivos** — base do trabalho do dia a dia. O que é de uma interface fica em `v1/` ou `v2/`;
+o que vale para as duas (arquitetura, workflow, `plan/domain/`) fica na raiz de `plan/`:
 
 | Documento | Caminho | Conteúdo |
 |-----------|---------|---------|
 | Arquitetura | `plan/ARCHITECTURE.md` | Stack, estrutura de diretórios, modelo de dados, APIs, fluxos de persistência, testes |
-| Requisitos de produto | `plan/PRD.md` | Features F-1 a F-30, critérios de aceite |
-| Backlog | `plan/BACKLOG.md` | Só itens em aberto, por área, e o próximo ID livre de cada prefixo |
+| Requisitos de produto (v1) | `plan/v1/PRD.md` | Features F-1 a F-30, critérios de aceite |
+| Backlog (v1 e base comum) | `plan/v1/BACKLOG.md` | Só itens em aberto, por área (inclui sync, segurança e motores usados pelas duas interfaces), e o próximo ID livre de cada prefixo |
 | Workflow | `plan/RULES.md` | SDLC, cerimônias, divisão de responsabilidades |
-| Sistema de design (v1) | `design/DESIGN.md` | Cores, tipografia, espaçamento, sombras, componentes da v1 |
-| Sistema de design (v2) | `design/DESIGN-v2.md` | Tokens, componentes, gráficos, voz e armadilhas de implementação da v2 |
-| Filosofia da v2 | `plan/V2.md` | Filosofia, critérios de tela e decisões de produto — ler antes de qualquer tela da v2 |
+| Sistema de design (v1) | `design/v1/DESIGN.md` | Cores, tipografia, espaçamento, sombras, componentes da v1 |
+| Sistema de design (v2) | `design/v2/DESIGN.md` | Tokens, componentes, gráficos, voz e armadilhas de implementação da v2 |
+| Filosofia da v2 | `plan/v2/V2.md` | Filosofia, critérios de tela e decisões de produto — ler antes de qualquer tela da v2 |
+| Requisitos da v2 | `plan/v2/PRD.md` | Regras de cálculo e critérios de aceite por tela da v2 |
+| Plano e backlog da v2 | `plan/v2/BACKLOG.md` | Fases, itens `V2-XX`, próximo ID e trabalho com agentes em paralelo |
 
 **Regras de domínio** (`plan/domain/`) — decisões de produto que o código ainda implementa e cita
 em comentários; consultar quando a tarefa tocar o módulo:
@@ -87,9 +90,9 @@ Sempre `t(\`accounts.${type.toLowerCase()}\`)`. Nunca exibir enum bruto.
 
 A v2 é outra forma de **consumir** os mesmos dados — mesmo modelo, mesmo cofre — e roda em
 `/v2/*` (`src/v2/`, carregada por `React.lazy`) em paralelo à v1, sem mexer nela. Detalhes em
-`ARCHITECTURE.md` → "Interfaces v1 e v2"; filosofia de produto e critérios de tela em `plan/V2.md`
+`ARCHITECTURE.md` → "Interfaces v1 e v2"; filosofia de produto e critérios de tela em `plan/v2/V2.md`
 (o que não estiver respondido ali é pergunta ao mantenedor — não presumir); visual em
-`design/DESIGN-v2.md`, sem misturar com o `DESIGN.md`; itens no prefixo `V2` do `BACKLOG.md`.
+`design/v2/DESIGN.md`, sem misturar com o `design/v1/DESIGN.md`; itens `V2-XX` em `plan/v2/BACKLOG.md`.
 - `src/v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e `shell/` — **nunca** de
   `pages/` nem dos componentes visuais da v1 (exceção: `ErrorBoundary`).
 - Regra de negócio que a v2 precisar e hoje vive numa página da v1 é **extraída para `lib/`**, não
@@ -99,10 +102,11 @@ A v2 é outra forma de **consumir** os mesmos dados — mesmo modelo, mesmo cofr
 - **Schema só aditivo** enquanto a v1 existir: as duas interfaces abrem o mesmo banco.
 - **Regras que diferem da v1** (`V2.md` §5.1) — os trechos deste arquivo sobre limite de cartão,
   Caixinhas e Quadrantes descrevem a v1:
-  - limite disponível desconta a fatura atual **e todo lançamento futuro** no cartão, e pode ficar
-    negativo;
-  - caixinha não tem tipo (receitas − despesas vinculadas) e as dos Quadrantes não são listadas.
-- Antes do primeiro componente, ler `DESIGN-v2.md` §12.3 (`cn()` descarta as classes de
+  - limite disponível desconta a fatura fechada a pagar, a atual **e todo lançamento futuro** no
+    cartão, e pode ficar negativo;
+  - caixinha não tem tipo e pertence a uma conta (aportes − resgates nela; `plan/v2/PRD.md` §2.5); as
+    dos Quadrantes não são listadas.
+- Antes do primeiro componente, ler `design/v2/DESIGN.md` §12.3 (`cn()` descarta as classes de
   tipografia; `dark:` segue o sistema operacional, não o tema do app).
 
 ### Caminhos de persistência (SQLite/OPFS)
@@ -206,7 +210,7 @@ cd app && npx playwright test      # opcional local, obrigatório no CI
 - **Nunca** exibir `acc.balance` diretamente — o saldo é derivado das transações
 - **Nunca** usar `new Date(tx.date)` para extrair mês/ano — sempre `parseDateLocal()`
 - **Nunca** deixar falha de backup em pasta interromper o fluxo principal
-- **Nunca** adicionar `TODO` no código — vai para `BACKLOG.md`
+- **Nunca** adicionar `TODO` no código — vai para o `BACKLOG.md` da interface
 - **Nunca** usar `console.log` em produção
 - **Nunca** importar de `pages/` ou dos componentes visuais da v1 dentro de `src/v2/`
 - **Nunca** abrir um banco com `sqlite3.open_v2()` direto — usar `openDbExclusive()`
@@ -236,10 +240,11 @@ cd app && npx playwright test      # opcional local, obrigatório no CI
 ## Início de Sessão — Checklist
 
 1. Ler este arquivo (`CLAUDE.md`) integralmente
-2. Ler `plan/BACKLOG.md` para estado atual de bugs e melhorias
-3. Ler `plan/PRD.md` se a tarefa envolver produto/features novas
+2. Ler `plan/v1/BACKLOG.md` para estado atual de bugs e melhorias
+3. Ler `plan/v1/PRD.md` se a tarefa envolver produto/features novas
 4. Ler `plan/ARCHITECTURE.md` se a tarefa envolver arquitetura/persistência/sync
-5. Se a tarefa for da **interface v2**: ler `plan/V2.md` e, se houver tela, `design/DESIGN-v2.md`
+5. Se a tarefa for da **interface v2**: ler `plan/v2/V2.md`, o item em `plan/v2/BACKLOG.md`, a seção
+   dele em `plan/v2/PRD.md` e, se houver tela, `design/v2/DESIGN.md`
 6. Se a tarefa tocar cartão, Saúde Financeira, Caixinhas ou métricas: ler o documento
    correspondente em `plan/domain/`. Se for do épico **CS (sync multi-dispositivo)**: as decisões
    já foram tomadas (ver "Roadmap de Sync" abaixo e `ARCHITECTURE.md`), não reabrir o leque de
@@ -270,7 +275,7 @@ cd app && npx playwright test      # opcional local, obrigatório no CI
 
 Todas as features do PRD (F-1 a F-30) estão implementadas, incluindo sync multi-dispositivo por
 pasta compartilhada e por Google Drive particionado (ver roadmap abaixo). **Itens em aberto: só em
-`plan/BACKLOG.md`** — este arquivo não mantém lista própria, para não divergir. O diário detalhado
+`plan/v1/BACKLOG.md`** — este arquivo não mantém lista própria, para não divergir. O diário detalhado
 de como se chegou aqui está em `plan/archive/HISTORY.md`.
 
 Infraestrutura que qualquer sessão deve conhecer:

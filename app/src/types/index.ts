@@ -194,7 +194,7 @@ export interface Budget {
   targetSource?: 'auto' | 'manual'
 }
 
-// M-101 (Simulações): a hypothesis is never a real Transaction/Account — see plan/BACKLOG.md
+// M-101 (Simulações): a hypothesis is never a real Transaction/Account — see plan/v1/BACKLOG.md
 // M-101 and CLAUDE.md decision log for why. ONE_TIME/INSTALLMENT/RECURRING are generated
 // occurrences over the simulation horizon; CATEGORY_TARGET is resolved as a delta against
 // whatever is already projected for that category each month, not a fixed replicated value

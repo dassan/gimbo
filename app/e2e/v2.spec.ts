@@ -6,6 +6,8 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import path from 'path'
+import { buildAnaSouza } from '../src/test/fixtures/anaSouza'
+import { openAnaSouza } from './helpers/anaSouza'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const dataFile = JSON.parse(
@@ -53,4 +55,23 @@ test('rota desconhecida dentro de /v2 volta para a tela inicial da v2', async ({
 test('sem cofre, /v2 leva ao onboarding como qualquer rota do app', async ({ page }) => {
   await page.goto('/v2')
   await expect(page).toHaveURL(/\/onboarding/)
+})
+
+test('o cofre fictício da Ana Souza é gravado inteiro e abre na v2 (V2-07)', async ({ page }) => {
+  await openAnaSouza(page, '/v2')
+  await expect(page.getByRole('heading', { name: 'Hello v2!' })).toBeVisible()
+
+  const stored = await page.evaluate(async () => {
+    const storage = (window as Record<string, unknown>).__storage
+    return {
+      user: (await storage.getUser()).name,
+      transactions: (await storage.getTransactions()).length,
+      today: new Date().toLocaleDateString('pt-BR'),
+    }
+  })
+  expect(stored).toEqual({
+    user: 'Ana Souza',
+    transactions: buildAnaSouza().transactions.length,
+    today: '10/12/2026',
+  })
 })

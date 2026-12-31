@@ -1,4 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { getDevServer } from './devPort.ts'
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const { port, canReuse } = getDevServer(repoRoot, process.env.GIMBO_DEV_PORT)
 
 export default defineConfig({
   testDir: './e2e',
@@ -8,7 +14,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'https://localhost:5173',
+    baseURL: `https://localhost:${port}`,
     ignoreHTTPSErrors: true,
     trace: 'on-first-retry',
     // Since 9ef2e59 (browser-language detection) the app's default locale follows
@@ -30,8 +36,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run dev',
-    port: 5173,
-    reuseExistingServer: !process.env.CI,
+    // `--strictPort`: sem ele o Vite pularia para a porta seguinte se esta estivesse ocupada, e os
+    // testes esperariam (ou usariam) o servidor errado.
+    command: `npm run dev -- --port ${port} --strictPort`,
+    port,
+    reuseExistingServer: canReuse && !process.env.CI,
   },
 })

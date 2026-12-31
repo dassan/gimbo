@@ -6,7 +6,7 @@ import { useIsMobile } from '@/hooks/useIsMobile'
 import MobileSheet from '@/components/MobileSheet'
 
 // M-47: drop-in replacement for <input type="date">. Desktop overlays a custom calendar
-// popup styled per design/DESIGN.md, since the native picker can't be themed.
+// popup styled per design/v1/DESIGN.md, since the native picker can't be themed.
 // dassan/ui-adjustments: mobile used to fall back to the native picker (its OS chrome — dark
 // theme, red/orange accent — clashed with the rest of the app). Mobile now gets the same
 // calendar grid as desktop, presented as a bottom sheet instead of a below-field popover.

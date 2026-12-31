@@ -21,11 +21,13 @@ raiz/
 │       ├── ci.yml          # pipeline principal (todo push/PR)
 │       └── audit.yml       # auditoria semanal de dependências
 ├── plan/
-│   ├── PRD.md              # requisitos e decisões de produto
-│   ├── ARCHITECTURE.md     # referência técnica
-│   ├── BACKLOG.md          # bugs e melhorias priorizados
+│   ├── ARCHITECTURE.md     # referência técnica (v1 e v2)
+│   ├── RULES.md            # este arquivo
+│   ├── v1/                 # PRD.md e BACKLOG.md da v1 e da base comum
+│   ├── v2/                 # V2.md (filosofia), PRD.md e BACKLOG.md da v2
 │   ├── domain/             # regras de domínio ainda implementadas pelo código
 │   └── archive/            # documentos que já cumpriram sua função (histórico)
+├── design/                 # v1/DESIGN.md e v2/DESIGN.md
 ├── app/                    # código da aplicação
 │   ├── src/
 │   ├── e2e/
@@ -50,7 +52,7 @@ raiz/
 
 **Artefatos produzidos:**
 - `CLAUDE.md` com stack, convenções e restrições do projeto
-- `plan/PRD.md` com objetivos, usuário-alvo e não-objetivos
+- `plan/v1/PRD.md` com objetivos, usuário-alvo e não-objetivos
 - Pipeline CI verde (mesmo que sem testes ainda)
 
 ---
@@ -146,7 +148,7 @@ Adicionalmente, a cada 3–5 features ou antes de uma entrega importante:
 ### Sessão de trabalho
 
 **Início de sessão:**
-1. IA lê `CLAUDE.md`, `plan/PRD.md` e `plan/BACKLOG.md`
+1. IA lê `CLAUDE.md`, `plan/v1/PRD.md` e `plan/v1/BACKLOG.md`
 2. IA lê os arquivos relevantes para a tarefa antes de propor qualquer mudança
 3. Humano define o escopo da sessão (1–3 itens do backlog, no máximo)
 

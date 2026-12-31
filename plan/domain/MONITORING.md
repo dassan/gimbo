@@ -2,7 +2,7 @@
 
 > Camada de instrumentação criada para investigar `plan/PERFORMANCE.md` (lentidão ao salvar
 > transação no cofre real) e servir como ferramenta geral para futuros gargalos. Ver `M-71`
-> (camada), `M-72` (fix de leitura) e `M-73` (fix de escrita) em `plan/BACKLOG.md`.
+> (camada), `M-72` (fix de leitura) e `M-73` (fix de escrita) em `plan/v1/BACKLOG.md`.
 >
 > **A camada de sync (`lib/cloudSync/syncMetrics.ts`, `CS-20`/`CS-24`) é a exceção deliberada ao
 > "dev-only" do título** — ver a seção dedicada abaixo antes de assumir que o padrão de gate por
@@ -144,7 +144,7 @@ abaixo).
 > `CS-20`/`CS-24` (2026-08-25) — criada para investigar um relato de uso real (sync via Google
 > Drive lento em minutos, revert silencioso de um lançamento) num cofre de ~25 mil transações/
 > ~14MB, reproduzido no celular do mantenedor contra a API real do Drive — algo que um dev machine
-> em localhost não reproduz. Ver `CS-24` em `plan/BACKLOG.md` para o bug de race corrigido junto.
+> em localhost não reproduz. Ver `CS-24` em `plan/v1/BACKLOG.md` para o bug de race corrigido junto.
 
 Ao contrário de tudo mais neste documento, **`lib/cloudSync/syncMetrics.ts` não é gated por
 `import.meta.env.DEV`** — chama `trackPerformance()` (`telemetry.ts`) direto, sem passar por
@@ -545,25 +545,25 @@ número de colunas declarado bate com o que o SQLite devolve.
   (`EXPLAIN QUERY PLAN`, contagens, tempos parciais) — `GROUP BY`/`GROUP_CONCAT(DISTINCT)`
   custava ~9ms por grupo nesse ambiente, não o volume de dado. Corrigido removendo `JOIN`/
   `GROUP BY` da query (junta tags/caixinhas em JS) + índice composto novo. Ver `M-72` em
-  `plan/BACKLOG.md` e o capítulo correspondente em `plan/PERFORMANCE.md`.
+  `plan/v1/BACKLOG.md` e o capítulo correspondente em `plan/PERFORMANCE.md`.
 - **M-73 (2026-08-21)** — `replaceAll()` reescrevia a tabela `transactions` inteira (~29 mil
   `INSERT`s sequenciais) em **toda** mutação, não só na carga — até ~1 minuto por salvamento no
   cofre real. Corrigido com persistência por diff (`lib/storage/transactionDiff.ts` +
   `worker.ts` `applyMutation()`) — novas métricas `store.mutate.diffTransactions`,
   `storage.postMessage.applyMutation`, `worker.applyMutation` (tabela acima). Validado contra o
-  cofre real: 255ms a primeira gravação, 79ms as seguintes. Ver `M-73` em `plan/BACKLOG.md`.
+  cofre real: 255ms a primeira gravação, 79ms as seguintes. Ver `M-73` em `plan/v1/BACKLOG.md`.
 - **CS-24 (2026-08-25)** — `runPeerSync` corrigido para não reverter mais um lançamento feito
   durante uma sincronização em andamento (race entre o snapshot pré-pull e o `replaceAll(merged)`
-  pós-pull). Ver `CS-24` em `plan/BACKLOG.md`.
+  pós-pull). Ver `CS-24` em `plan/v1/BACKLOG.md`.
 - **CS-20 (2026-08-25)** — camada de "Métricas de Sync" criada (seção dedicada acima), motivada
   pelo mesmo relato que originou o `CS-24` — primeira instrumentação desta família a rodar em
-  produção, não só em DEV. Ver `CS-20` em `plan/BACKLOG.md`.
+  produção, não só em DEV. Ver `CS-20` em `plan/v1/BACKLOG.md`.
 - **CS-25 (2026-08-25)** — primeira leva de dados reais coletada com a camada acima (cofre de
   ~25 mil transações/~13,18MB) mostrou duas janelas de `sync.pullAndMerge.total` sobrepostas e
   dois `sync.drive.upload.bytes` idênticos numa única conexão ao Google Drive — `runPeerSync()`
   disparando duas vezes concorrentemente (boot de `App.tsx` + callback OAuth de `Settings/
   index.tsx`, ambos no mesmo carregamento de página). Corrigido com uma guarda de reentrância em
-  `runPeerSync()`. Ver `CS-25` em `plan/BACKLOG.md` — primeiro achado de causa raiz produzido por
+  `runPeerSync()`. Ver `CS-25` em `plan/v1/BACKLOG.md` — primeiro achado de causa raiz produzido por
   esta camada de métricas, exatamente o caso de uso que motivou o `CS-20`.
 - **CS-26 (2026-08-25)** — segunda rodada de teste real (dois browsers, ~26,5 mil transações/
   ~14,83MB) mostrou `sync.readPeerBlob` em 17,8s, mais lento que os 10,8s do download dos mesmos
@@ -572,24 +572,24 @@ número de colunas declarado bate com o que o SQLite devolve.
   worker, fora da RPC `this.query()` que `StorageService.getTransactions()` usa. Reescrito para o
   mesmo padrão de três queries + join em JS. Sem cobertura de teste automatizado (mesma limitação
   do `M-72`/`M-73` — wa-sqlite/OPFS real não roda em `vitest`); pendente confirmar o ganho contra
-  dado real. Ver `CS-26` em `plan/BACKLOG.md`.
+  dado real. Ver `CS-26` em `plan/v1/BACKLOG.md`.
 - **CS-27 (2026-08-25)** — mesma rodada: `sync.drive.getMetadata` em 9,2s, 4-8x mais lento que as
   list-queries estruturalmente parecidas. Hipótese não confirmada: retry-por-401 em
   `authorizedFetch`. Duas métricas novas (`sync.drive.getValidAccessToken`,
   `sync.drive.fetch401Retry`) adicionadas só para diagnosticar — nenhuma correção de causa raiz
-  ainda, item continua aberto. Ver `CS-27` em `plan/BACKLOG.md`.
+  ainda, item continua aberto. Ver `CS-27` em `plan/v1/BACKLOG.md`.
 - **CS-28 (2026-08-25)** — o `Promise.all` do `CS-26` (paralelizando as três queries de
   `readDataFileFromDb`) corrompeu o módulo WASM do wa-sqlite (build Asyncify, uma chamada em voo
   por vez) — crashou uma importação real do mantenedor minutos depois
   (`NotFoundError: Entry not found` → `RuntimeError: unreachable executed`). Corrigido revertendo
   para sequencial (`await` um de cada vez); regra registrada em `CLAUDE.md` ("Restrições" → Código)
-  para não repetir o padrão. Ver `CS-28` em `plan/BACKLOG.md`.
+  para não repetir o padrão. Ver `CS-28` em `plan/v1/BACKLOG.md`.
 - **CS-26/CS-27 confirmados (2026-08-25)** — repetição do teste de dois browsers, já com `CS-28`
   aplicado: `worker.readPeer` caiu de 17.823,9ms para **2.570,8ms** (~6,9x), confirmando o fix do
   `CS-26`; `sync.pullAndMerge.total` do lado que lê caiu de 48,1s para **11,4s**. `getMetadata`
   também voltou ao normal (588,5ms, mesma ordem dos outros lookups) e `sync.drive.fetch401Retry`
   não apareceu em nenhuma das duas coletas — `CS-27` rebaixado a baixa prioridade, provável
-  anomalia pontual de rede, não bug sistemático. Ver `CS-26`/`CS-27` em `plan/BACKLOG.md`.
+  anomalia pontual de rede, não bug sistemático. Ver `CS-26`/`CS-27` em `plan/v1/BACKLOG.md`.
 - **CS-29 (2026-08-25)** — teste real de dois browsers (edição no Chrome, refresh+sync no Firefox)
   mostrou `sync.runPeerSync.total` (54,8s) 10,1s maior que `sync.pullAndMerge.total` (44,7s), sem
   nenhuma edição concorrente real ter acontecido — a diferença batia com um `worker.replaceAll`
@@ -597,7 +597,7 @@ número de colunas declarado bate com o que o SQLite devolve.
   `data` por identidade de objeto; `<StrictMode>` duplicando `init()` troca a referência de `data`
   em todo boot mesmo com conteúdo idêntico, disparando a reconciliação à toa. Corrigido comparando
   `settings.fileUpdatedAt` em vez de identidade — só `mutate()` avança esse timestamp. Ver `CS-29`
-  em `plan/BACKLOG.md`.
+  em `plan/v1/BACKLOG.md`.
 - **CS-30 (2026-08-25, Fase 1)** — os três pontos de sync que faziam `replaceAll()` (reescrita
   total do cofre a cada sync) passaram a usar `applyMutation()` + `diffTransactions()` (mesmo
   mecanismo do `M-73`, nunca antes usado no write-path de sync). Métrica `sync.replaceAll`
@@ -605,7 +605,7 @@ número de colunas declarado bate com o que o SQLite devolve.
   fresco antes do diff, no ponto do Drive). Primeira cobertura automatizada da combinação "delta
   de merge aplicado via `applyMutation`" via `e2e/syncApplyMutation.spec.ts` (usa
   `window.__syncTest`, dev-only, mesmo padrão de `window.__storage`). Fase 2 (hash de partição
-  pra acelerar a leitura do peer) ainda não implementada. Ver `CS-30` em `plan/BACKLOG.md`.
+  pra acelerar a leitura do peer) ainda não implementada. Ver `CS-30` em `plan/v1/BACKLOG.md`.
 - **CS-31 (2026-08-25)** — confirmação do `CS-30` contra dado real também revelou que
   `sync.loadBaseline` (a releitura local que o diff precisa) custou 7,3s no Firefox — quase 29%
   do tempo total, concentrados numa única query (`SELECT t.* FROM transactions` local). A mesma
@@ -613,7 +613,7 @@ número de colunas declarado bate com o que o SQLite devolve.
   aparecia em toda coleta desta sessão (hidratação de boot), agora nomeado explicitamente. Sem
   correção nesta sessão; a Fase 2 já planejada (hash por partição) resolve isso pelo mesmo
   mecanismo que resolve a leitura do peer, aplicado também ao lado local. Ver `CS-31` em
-  `plan/BACKLOG.md`.
+  `plan/v1/BACKLOG.md`.
 - **CS-32 (2026-08-25, Fase 2a)** — schema (`table_hashes`, migration v16) e manutenção do hash
   por partição (FNV-1a + XOR-fold, `lib/storage/rowHash.ts`), sem nenhuma mudança de leitura
   ainda (isso é a Fase 2b). Instrumentadas as 3 funções centrais de escrita do worker
@@ -622,7 +622,7 @@ número de colunas declarado bate com o que o SQLite devolve.
   normalização antes de qualquer leitura seletiva depender desses hashes: o fallback
   `updatedAt ?? ts` da escrita não era espelhado no cálculo do hash, fazendo o hash de uma tabela
   mudar sozinho no primeiro round-trip por `loadDataFile()` sem edição real — corrigido
-  normalizando os dois lados igual. Ver `CS-32` em `plan/BACKLOG.md`.
+  normalizando os dois lados igual. Ver `CS-32` em `plan/v1/BACKLOG.md`.
 - **CS-33 (2026-08-25, Fase 2b)** — leitura seletiva do peer: `readDataFileFromDbSelective`
   (`worker.ts`) só lê uma tabela/ano se o hash divergir do local, usando os hashes do `CS-32`.
   `readDataFileFromDb` refatorada em leitores por tabela reutilizados por ambos os caminhos
@@ -630,7 +630,7 @@ número de colunas declarado bate com o que o SQLite devolve.
   (novo) usa dois contextos de browser reais pra gerar um peer com hash de verdade, e validou
   explicitamente que o teste pega o pior caso possível (forçado `hashesMatch()` a sempre "bater"
   — o teste falhou detectando a perda de dado do peer; revertido antes de commitar). Ver `CS-33`
-  em `plan/BACKLOG.md`.
+  em `plan/v1/BACKLOG.md`.
 - **CS-34 (2026-08-25)** — usuário reportou, num teste real pós-`CS-33`, que o sync não ficou mais
   rápido (pareceu até mais lento): `sync.readPeerBlob`/`worker.readPeer` seguiram em 13-14s.
   Causa: `table_hashes` só é mantida incrementalmente — um ano de histórico nunca tocado por uma
@@ -643,7 +643,7 @@ número de colunas declarado bate com o que o SQLite devolve.
   hashes vazias) e falha sem a correção. **Extensão:** `importDb()` também precisou da mesma
   chamada — reabre `db` fora do caminho de boot de `init()`, então importar um `.db` antigo sem
   hashes só se beneficiaria no próximo reload, não no mesmo carregamento em que o import acontece.
-  Ver `CS-34` em `plan/BACKLOG.md`.
+  Ver `CS-34` em `plan/v1/BACKLOG.md`.
 - **CS-35 (2026-08-25)** — duas coletas reais (Chrome+Firefox) enviadas pra confirmar o `CS-34`
   mostraram um `worker.query:SELECT t.* FROM transactions` isolado de ~8,85s (Chrome)/~6,5s
   (Firefox) *depois* de `sync.pullAndMerge.total` já ter terminado, dentro de
@@ -654,12 +654,12 @@ número de colunas declarado bate com o que o SQLite devolve.
   equivalente — pagando o mesmo custo de leitura completa do `M-72` a cada sync, usado ou não.
   Corrigido devolvendo o `DataFile` já computado em `result.data`; a checagem de edição
   concorrente do `CS-29` passou a comparar `get().data` (em memória, zero I/O, mais atual que uma
-  releitura de disco) em vez de reler. Ver `CS-35` em `plan/BACKLOG.md`.
+  releitura de disco) em vez de reler. Ver `CS-35` em `plan/v1/BACKLOG.md`.
 - **CS-36 (2026-08-25)** — telemetria nova (tabela acima) pra a próxima coleta real dizer sem
   ambiguidade se o hash-skip da Fase 2b está de fato pulando partições ou se um número alto de
   `worker.readPeer` reflete um par de dispositivos genuinamente divergente (primeiro sync de um
   histórico grande, custo conhecido e esperado). Zero mudança de comportamento. Ver `CS-36` em
-  `plan/BACKLOG.md`.
+  `plan/v1/BACKLOG.md`.
 - **CS-35 confirmado / CS-36 primeira leitura (2026-08-26)** — nova rodada de dois browsers no
   mesmo cofre real (~26,5 mil transações) confirmou o `CS-35`: `sync.runPeerSync.total` ficou a
   ~280-300ms de `sync.pullAndMerge.total` nos dois lados (era 7,5-9,8s de diferença antes) — a
@@ -670,4 +670,4 @@ número de colunas declarado bate com o que o SQLite devolve.
   carimba `updated_at` com o timestamp do *run* em toda transação (B-32) — um `.db` de fixture
   gerado por uma execução diferente do script teria `updated_at` genuinamente distinto em cada
   linha, mesmo com o mesmo conteúdo financeiro, o que faria o hash divergir de verdade (não seria
-  bug). Ver `CS-35`/`CS-36` em `plan/BACKLOG.md` para o detalhe completo.
+  bug). Ver `CS-35`/`CS-36` em `plan/v1/BACKLOG.md` para o detalhe completo.
