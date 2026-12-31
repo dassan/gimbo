@@ -27,7 +27,6 @@ Fase 4  Assistente        teste, decisão e só então itens novos
 
 | ID | Item | Depende de | Tam. | Status |
 |---|---|---|---|---|
-| V2-07 | **Testes prontos para a v2 e para agentes em paralelo.** Porta do Playwright configurável por worktree (ver §3.4); E2E da v2 rodando no PR, não só no `main`; módulos novos de `lib/` na meta de cobertura; dados fictícios da v2 ("Ana Souza") cobrindo fatura fechada, estorno, séries e valor de sete dígitos | — | M | aberto |
 | V2-08 | **Tema e fonte.** `v2/theme.css`, `data-ui="v2"` no `<html>`, Figtree hospedada, `cn()` com os tokens de texto e teste. A v1 não muda | V2-07 | P | aberto |
 | V2-09 | **`Icon`, `Money` e valores ocultos.** Subconjunto do Material Symbols com teste de divergência; `Money` como único formatador; tradução dos ícones de categoria | V2-08 | M | aberto |
 | V2-10 | **Componentes base** em `v2/ui/` (`DESIGN-v2.md` §12.5, passo 2) e galeria só de desenvolvimento em `/v2/dev/ui`. **Aprovação visual do mantenedor** antes de seguir | V2-09 | G | aberto |
@@ -114,11 +113,23 @@ textos. Estes arquivos são compartilhados:
 | Rotas (`V2App.tsx`) | Todas criadas no `V2-12`, com tela provisória |
 | Textos | Um arquivo por tela, fora do `pt-BR.json` da v1 |
 
-### 3.4 Armadilha: testes na worktree errada
+### 3.4 Testes em worktrees
 
-O Playwright usa a porta 5173 e, fora do CI, reaproveita o servidor que já estiver nela. Com duas
-worktrees abertas, os testes de um agente rodam contra o código do outro e podem passar sem testar
-nada. O `V2-07` resolve isso e vem **antes** de qualquer trabalho em paralelo.
+Cada worktree usa uma porta própria, calculada pelo caminho (`app/devPort.ts`), tanto no `npm run dev`
+quanto no Playwright. O checkout principal continua na 5173. Assim, os testes de um agente nunca rodam
+contra o código de outro.
+
+- **Preparar:** `npm ci` em `app/` de cada worktree.
+- **Porta ocupada:** o Playwright para com erro. Encerre o servidor daquela worktree ou defina
+  `GIMBO_DEV_PORT`.
+- **Login do Google:** só funciona na 5173, ou seja, no checkout principal.
+- **Memória:** uma suíte E2E por vez na máquina, com `--workers=3`. Duas suítes completas ao mesmo
+  tempo esgotam 16 GB, e o sistema encerra outros programas.
+- **Specs da v2:** nomeie `e2e/v2*.spec.ts`. São os únicos que rodam no PR; os demais rodam no push
+  para o `main`.
+- **Dados:** `buildAnaSouza()` (`src/test/fixtures/anaSouza.ts`) nos testes unitários, com o relógio em
+  `ANA_TODAY`; `openAnaSouza()` (`e2e/helpers/anaSouza.ts`) no Playwright.
+- **Cobertura:** todo módulo de `lib/` precisa de 80% de linhas e funções, por arquivo.
 
 ### 3.5 Texto inicial para um agente
 
@@ -161,3 +172,7 @@ Pronto = critérios de aceite do PRD + checagem completa verde + capturas no PR.
 ## 6. Resolvidos
 
 `V2-01`, `V2-02`, `V2-03`, `V2-05` e `V2-06`: ver `plan/BACKLOG.md` → "Resolvidos".
+
+| ID | Entregue |
+|---|---|
+| V2-07 | 2026-12-31. Porta por worktree, E2E da v2 no PR, cobertura por arquivo em `lib/` inteira e cofre fictício da Ana Souza. Ver §3.4 |

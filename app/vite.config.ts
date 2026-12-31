@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import path from 'path'
 import pkg from './package.json'
+import { getDevServer } from './devPort.ts'
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 
@@ -14,6 +15,7 @@ export default defineConfig({
   },
   server: {
     host: true,
+    port: getDevServer(path.resolve(__dirname, '..'), process.env.GIMBO_DEV_PORT).port,
     https: {},
   },
   optimizeDeps: {

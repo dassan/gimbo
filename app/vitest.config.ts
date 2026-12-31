@@ -13,18 +13,23 @@ export default mergeConfig(
       outputFile: { json: './coverage/unit-results.json' },
       coverage: {
         provider: 'v8',
-        include: [
-          'src/lib/storage/schema.ts',
-          'src/lib/storage/indexedDb.ts',
-          'src/lib/storage/fileSystem.ts',
-          'src/lib/storage/merge.ts',
-          'src/lib/storage/sync.ts',
-          'src/lib/utils.ts',
-          'src/store/useDataStore.ts',
+        // Tudo em `lib/` entra na meta por padrão: um módulo novo não precisa ser registrado aqui.
+        include: ['src/lib/**/*.ts', 'src/store/useDataStore.ts'],
+        // Módulos que já estavam abaixo da meta quando ela passou a valer para `lib/` inteira
+        // (V2-07). A lista só diminui: código novo não entra nela.
+        exclude: [
+          'src/lib/backupDir.ts',
+          'src/lib/invoiceExport.ts',
+          'src/lib/cloudSync/folderProvider.ts',
+          'src/lib/cloudSync/multiDeviceMode.ts',
+          'src/lib/cloudSync/secretStore.ts',
+          'src/lib/storage/columnBenchReport.ts',
+          'src/lib/storage/workspace.ts',
         ],
         reporter: ['text', 'html', 'json-summary'],
-        thresholds: { lines: 80, functions: 80 },
+        // Por arquivo: na média geral, um módulo novo sem teste sumiria atrás de `utils.ts`.
+        thresholds: { perFile: true, lines: 80, functions: 80 },
       },
     },
-  }),
+  })
 )

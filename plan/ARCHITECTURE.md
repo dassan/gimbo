@@ -943,12 +943,15 @@ para deploys públicos de demonstração (sem persistência).
 
 - Ambiente: `jsdom`, setup: `src/test/setup.ts`
 - Factories: `makeDataFile()`, `makeCreditAccount()`, `makeInstallmentGroup()`, `makeBudget()`
-- Threshold: 80% linhas e funções para arquivos críticos
+- Cofre fictício completo da v2: `buildAnaSouza()` (`src/test/fixtures/anaSouza.ts`), com relógio fixo em `ANA_TODAY`
+- Threshold: 80% linhas e funções **por arquivo**, em `src/lib/` inteira e `useDataStore.ts` (exceções antigas listadas em `vitest.config.ts`)
 
 ### Testes E2E (Playwright)
 
 - Specs: `authStorage.spec.ts`, `budgets.spec.ts`, `creditCard.spec.ts`, `importSafety.spec.ts`, `landing.spec.ts`, `mobile.spec.ts`, `mutationDelta.spec.ts` (M-73), `onboarding.spec.ts`, `perfMonitor.spec.ts` (M-71/72/73), `persistence.spec.ts`, `transaction.spec.ts`
 - Em `DEV`, `window.__storage.replaceAll(data)` é usado para semear o SQLite antes de cada cenário (ver `services/storage/index.ts`)
+- Porta: 5173 no checkout principal; em worktree, uma própria (`app/devPort.ts`, `GIMBO_DEV_PORT` para forçar)
+- CI: specs `e2e/v2*` em todo PR; suíte completa no push para o `main`
 
 ### Scripts de Qualidade
 

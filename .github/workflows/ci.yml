@@ -51,7 +51,6 @@ jobs:
     name: Playwright E2E
     runs-on: ubuntu-24.04
     needs: quality
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     defaults:
       run:
         working-directory: app
@@ -71,7 +70,14 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      # Em PR rodam só os specs da v2 (`e2e/v2*`), para dar retorno rápido (V2-07); a suíte inteira
+      # continua no push para o main.
+      - name: Run E2E tests (v2)
+        if: github.event_name == 'pull_request'
+        run: npx playwright test e2e/v2 --timeout=30000
+
+      - name: Run E2E tests (all)
+        if: github.event_name == 'push'
         run: npx playwright test --timeout=30000
 
       - name: Upload Playwright report
