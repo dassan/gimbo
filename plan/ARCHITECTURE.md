@@ -93,7 +93,7 @@ MyFinanceApp/
 │   │   │   ├── V2App.tsx         # Rotas relativas a /v2, carregado por React.lazy
 │   │   │   ├── V2Layout.tsx      # Layout da v2 (usa shell/)
 │   │   │   ├── theme.css         # Tokens, Figtree e tema escuro da v2 (V2-08)
-│   │   │   ├── ui/               # Componentes base da v2 (Icon, Money)
+│   │   │   ├── ui/               # Componentes base da v2; galeria em /v2/dev/ui (só dev)
 │   │   │   ├── i18n/             # Textos da v2
 │   │   │   └── screens/          # Telas da v2
 │   │   ├── components/

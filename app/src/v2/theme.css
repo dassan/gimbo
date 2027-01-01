@@ -34,6 +34,9 @@
     font-family: 'Material Symbols Outlined';
     font-feature-settings: 'liga';
     line-height: 1;
+    /* Herdados de um rótulo em maiúsculas ou espaçado, quebrariam a ligadura do glifo. */
+    text-transform: none;
+    letter-spacing: normal;
     white-space: nowrap;
     direction: ltr;
     user-select: none;
@@ -63,6 +66,7 @@
   --color-field: #f7f7f4;
   --color-raised: #ffffff;
   --color-hover: #efeeeb;
+  --color-fill: #efeeeb;
   --color-scrim: rgb(47 49 47 / 0.4);
 
   /* Séries de gráfico (§10.2) */
@@ -185,6 +189,7 @@
   --color-field: #292a29;
   --color-raised: #292a29;
   --color-hover: #292a29;
+  --color-fill: #292a29;
   --color-scrim: rgb(0 0 0 / 0.6);
 
   --color-series-1: #a0d1bb;

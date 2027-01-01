@@ -1,5 +1,8 @@
 {
   "money": {
     "hidden": "valor oculto"
+  },
+  "field": {
+    "optional": "(opcional)"
   }
 }
