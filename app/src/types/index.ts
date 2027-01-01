@@ -262,6 +262,7 @@ export interface WorkspaceFile {
   defaultView: string
   useAmbientShadows: boolean
   netWorthIncludeHidden: boolean // D3: include accounts with includeInBalance=false (default true)
+  hideValuesOnOpen?: boolean // V2-09: abrir a v2 com valores ocultos (sem valor: só no celular)
   monthlyIncomeOverride?: number // HE-09/D1: user-confirmed income; always wins over the derived suggestion
   incomeWindowMonths: IncomeWindowMonths // HE-09: lookback window for the income suggestion (default 6)
   monthlyCostOverride?: number // HE-12/D7: user-confirmed monthly cost; always wins over the derived suggestion

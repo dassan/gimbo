@@ -9,6 +9,9 @@ import path from 'path'
 import { buildAnaSouza } from '../src/test/fixtures/anaSouza'
 import { openAnaSouza } from './helpers/anaSouza'
 
+const manifest = JSON.parse(
+  readFileSync(new URL('../src/v2/ui/iconFont.manifest.json', import.meta.url), 'utf-8')
+) as { icons: string[] }
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const dataFile = JSON.parse(
   readFileSync(path.join(__dirname, 'fixtures/dataFile.json'), 'utf-8')
@@ -118,4 +121,28 @@ test('o tema e a fonte da v2 valem em /v2 e saem ao voltar para a v1 (V2-08)', a
     font: 'Inter',
     background: 'rgb(244, 245, 240)',
   })
+})
+
+test('cada ícone da lista vira um glifo na fonte hospedada (V2-09)', async ({ page }) => {
+  await openAnaSouza(page, '/v2')
+  await expect(page.getByRole('heading', { name: 'Hello v2!' })).toBeVisible()
+
+  // Sem a largura fixa do `.v2-icon`: um nome fora da fonte aparece escrito, bem mais largo que 1em.
+  const broken = await page.evaluate(
+    async ({ names }) => {
+      await document.fonts.load("24px 'Material Symbols Outlined'", names.join(''))
+      return names.filter((name) => {
+        const span = document.createElement('span')
+        span.className = 'v2-icon'
+        span.style.cssText = 'font-size:24px;width:auto;overflow:visible'
+        span.textContent = name
+        document.body.append(span)
+        const width = span.getBoundingClientRect().width
+        span.remove()
+        return Math.abs(width - 24) > 1
+      })
+    },
+    { names: [...manifest.icons] }
+  )
+  expect(broken).toEqual([])
 })

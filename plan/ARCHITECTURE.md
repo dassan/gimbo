@@ -93,6 +93,8 @@ MyFinanceApp/
 │   │   │   ├── V2App.tsx         # Rotas relativas a /v2, carregado por React.lazy
 │   │   │   ├── V2Layout.tsx      # Layout da v2 (usa shell/)
 │   │   │   ├── theme.css         # Tokens, Figtree e tema escuro da v2 (V2-08)
+│   │   │   ├── ui/               # Componentes base da v2 (Icon, Money)
+│   │   │   ├── i18n/             # Textos da v2
 │   │   │   └── screens/          # Telas da v2
 │   │   ├── components/
 │   │   │   ├── AppLayout.tsx     # Layout da v1: Navbar + Outlet + FAB + TransactionDrawer (usa shell/)
@@ -739,6 +741,9 @@ convivem até a v2 assumir. Filosofia de produto e decisões de UX: `plan/v2/V2.
 - **Tema:** `v2/theme.css` (importado por `index.css`) guarda os tokens e a Figtree hospedada. O
   `V2Layout` marca `data-ui="v2"` no `<html>` ao montar; os nomes que a v1 também usa só mudam
   sob esse atributo.
+- **Ícones, dinheiro e textos:** `v2/ui/Icon` usa um subconjunto hospedado da Material Symbols
+  (`npm run icons`); `v2/ui/Money` é o único componente de valor (regras em `lib/money.ts`,
+  valores ocultos em `v2/hiddenValues.ts`); os textos ficam em `v2/i18n/`, namespace `v2`.
 - **Regra de import:** `v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e
   `shell/` — **nunca** de `pages/` nem dos componentes visuais de `components/` da v1. Exceção
   aceita: utilitários transversais sem aparência de v1 (`ErrorBoundary`). Assim a v1 pode ser
