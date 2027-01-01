@@ -652,7 +652,7 @@ título, nunca "Sim".
 | Alerta no lugar | Problema de uma seção | `error-container` a 40% + borda `error` + ação, `role="alert"` |
 
 - **Toast** com ação ("Ver", "Desfazer") fica 6 s e pausa no foco e no hover **[Proposta]**. No
-  celular, acima da barra inferior.
+  celular, acima da barra inferior; com um painel aberto, no topo, para não cobrir os botões dele.
 - **Faixa:** 32 × 8, `body-sm`, ação sublinhada e dispensar. Atenção: `secondary-container` com borda
   `accent`. Informação: `surface-variant`. Uma por vez, na prioridade de `activeBanner` (`shell/`).
   Exemplos: backup em pasta desconectado, modo demonstração.

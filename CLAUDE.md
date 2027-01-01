@@ -98,7 +98,9 @@ A v2 é outra forma de **consumir** os mesmos dados — mesmo modelo, mesmo cofr
 - Regra de negócio que a v2 precisar e hoje vive numa página da v1 é **extraída para `lib/`**, não
   reimplementada.
 - Banners de backup/sync, toasts e telemetria vivem em `shell/` (`V2-01`) — todo layout novo usa
-  `useAppShell()` + `<AppShellOverlays>`, senão perde esses avisos sem dar erro.
+  `useAppShell()`, senão perde esses avisos sem dar erro. A apresentação é de cada interface: a v1
+  usa `<AppShellOverlays>`; a v2 tem a sua em `v2/app/` (`V2-11`), e aviso novo no `shell/` precisa
+  aparecer nas duas.
 - **Schema só aditivo** enquanto a v1 existir: as duas interfaces abrem o mesmo banco.
 - **Regras que diferem da v1** (`V2.md` §5.1) — os trechos deste arquivo sobre limite de cartão,
   Caixinhas e Quadrantes descrevem a v1:

@@ -4,6 +4,12 @@
  */
 import { useState, type ReactNode } from 'react'
 import { useHiddenValuesStore, useValuesHidden } from '@/v2/hiddenValues'
+import { notify } from '@/v2/notifications/store'
+import { Alert } from '@/v2/ui/Alert'
+import { ConfirmDialog } from '@/v2/ui/ConfirmDialog'
+import { Dialog } from '@/v2/ui/Dialog'
+import { Strip } from '@/v2/ui/Strip'
+import { showToast } from '@/v2/ui/toast'
 import { Avatar } from '@/v2/ui/Avatar'
 import { Badge } from '@/v2/ui/Badge'
 import { Button } from '@/v2/ui/Button'
@@ -45,8 +51,11 @@ export default function Gallery() {
   const [type, setType] = useState<'expense' | 'income' | 'transfer'>('expense')
   const [filter, setFilter] = useState('Todos')
   const [unpaid, setUnpaid] = useState(true)
-  const [notify, setNotify] = useState(true)
+  const [warnDue, setWarnDue] = useState(true)
   const [model, setModel] = useState<'local' | 'api' | 'gpu'>('local')
+
+  const [dialog, setDialog] = useState<'form' | 'confirm' | null>(null)
+  const closeDialog = () => setDialog(null)
 
   const toggleDark = (next: boolean) => {
     document.documentElement.classList.toggle('dark', next)
@@ -168,6 +177,102 @@ export default function Gallery() {
         </Card>
       </Section>
 
+      <Section title="Modal, painel e avisos">
+        <Row>
+          <Button variant="secondary" onClick={() => setDialog('form')}>
+            Abrir formulário
+          </Button>
+          <Button variant="secondary" onClick={() => setDialog('confirm')}>
+            Abrir confirmação
+          </Button>
+          <Button variant="secondary" onClick={() => showToast({ message: 'Lançamento salvo' })}>
+            Toast
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              showToast({
+                message: 'Lançamento salvo',
+                action: { label: 'Ver', run: () => undefined },
+              })
+            }
+          >
+            Toast com ação
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              notify({
+                id: 'peers',
+                icon: 'swap_horiz',
+                messageKey: 'notifications.fromPeers',
+                count: 3,
+              })
+            }
+          >
+            Gerar notificação
+          </Button>
+        </Row>
+        <Strip
+          tone="attention"
+          action={{ label: 'Reconectar', onClick: () => undefined }}
+          onDismiss={() => undefined}
+        >
+          A pasta de backup precisa de autorização para continuar funcionando.
+        </Strip>
+        <Strip tone="info">Modo demonstração: os dados são fictícios.</Strip>
+        <Alert action={<Button variant="secondary">Reconectar</Button>}>
+          O navegador perdeu o acesso à pasta.
+        </Alert>
+        <Dialog
+          open={dialog === 'form'}
+          onClose={closeDialog}
+          title="Novo lançamento"
+          size="lg"
+          bodyClassName="p-4"
+          footerStart={<Button variant="text">Registrar e criar outro</Button>}
+          footer={
+            <>
+              <Button variant="secondary" onClick={closeDialog}>
+                Cancelar
+              </Button>
+              <Button
+                onClick={() => {
+                  closeDialog()
+                  showToast({ message: 'Lançamento registrado' })
+                }}
+              >
+                Registrar lançamento
+              </Button>
+            </>
+          }
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            {['Valor', 'Data', 'Descrição', 'Conta ou cartão', 'Categoria', 'Situação'].map(
+              (label) => (
+                <Field key={label} label={label}>
+                  <Input />
+                </Field>
+              )
+            )}
+          </div>
+        </Dialog>
+        <ConfirmDialog
+          open={dialog === 'confirm'}
+          onClose={closeDialog}
+          onConfirm={closeDialog}
+          title="Excluir lançamento"
+          confirmLabel="Excluir lançamento"
+          question="Excluir “Mercado do Bairro” de 10 dez.?"
+          consequence="O saldo da conta é recalculado."
+        >
+          <div className="flex justify-between gap-4 text-title-md">
+            <span>Mercado do Bairro</span>
+            <Money value={187.4} kind="expense" />
+          </div>
+        </ConfirmDialog>
+      </Section>
+
       <Section title="Botões">
         <Row>
           <Button icon="add">Novo lançamento</Button>
@@ -234,8 +339,8 @@ export default function Gallery() {
           <Switch
             label="Avisar sobre vencimentos"
             hint="Vale na hora"
-            checked={notify}
-            onChange={setNotify}
+            checked={warnDue}
+            onChange={setWarnDue}
           />
         </div>
         <div className="max-w-md">

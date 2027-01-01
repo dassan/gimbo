@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { useTranslation } from 'react-i18next'
 import Toast from '@/components/Toast'
+import { useAppUpdateStore } from '@/shell/appUpdate'
 
 // M-76: checagem periódica além da checagem nativa do browser em cada navegação — sem isso,
 // uma aba/PWA deixada aberta por muito tempo nunca saberia de uma versão nova até ser fechada
@@ -19,7 +21,14 @@ export default function UpdateToast() {
     },
   })
 
-  if (!needRefresh) return null
+  const claimed = useAppUpdateStore((s) => s.claimed)
+  useEffect(() => {
+    useAppUpdateStore.setState({
+      apply: needRefresh ? () => void updateServiceWorker(true) : null,
+    })
+  }, [needRefresh, updateServiceWorker])
+
+  if (!needRefresh || claimed) return null
 
   return (
     <Toast

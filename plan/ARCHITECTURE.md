@@ -744,6 +744,10 @@ convivem até a v2 assumir. Filosofia de produto e decisões de UX: `plan/v2/V2.
 - **Ícones, dinheiro e textos:** `v2/ui/Icon` usa um subconjunto hospedado da Material Symbols
   (`npm run icons`); `v2/ui/Money` é o único componente de valor (regras em `lib/money.ts`,
   valores ocultos em `v2/hiddenValues.ts`); os textos ficam em `v2/i18n/`, namespace `v2`.
+- **Modal e avisos:** `v2/ui/Dialog` (modal no computador, painel no celular), `Toaster` +
+  `showToast()` para resposta a uma ação, `Strip` para estado que persiste e o sino de
+  `v2/notifications/` para eventos do sistema. `v2/app/` liga tudo ao `useAppShell()`; o aviso de
+  versão nova passa por `shell/appUpdate.ts`.
 - **Regra de import:** `v2/` importa de `store/`, `lib/`, `services/`, `types/`, `hooks/` e
   `shell/` — **nunca** de `pages/` nem dos componentes visuais de `components/` da v1. Exceção
   aceita: utilitários transversais sem aparência de v1 (`ErrorBoundary`). Assim a v1 pode ser

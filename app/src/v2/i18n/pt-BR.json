@@ -4,5 +4,59 @@
   },
   "field": {
     "optional": "(opcional)"
+  },
+  "locale": "pt-BR",
+  "dialog": {
+    "close": "Fechar",
+    "cancel": "Cancelar"
+  },
+  "strip": {
+    "dismiss": "Dispensar aviso"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "bellUnread_one": "Notificações, {{count}} não lida",
+    "bellUnread_other": "Notificações, {{count}} não lidas",
+    "empty": "Nenhuma notificação.",
+    "unread": "Não lida.",
+    "dismiss": "Dispensar notificação",
+    "justNow": "agora",
+    "sessionOnly": "As notificações valem só para esta sessão e somem ao recarregar.",
+    "fromPeers_one": "{{count}} lançamento novo de outro dispositivo",
+    "fromPeers_other": "{{count}} lançamentos novos de outro dispositivo",
+    "update": "Nova versão disponível",
+    "reload": "Atualizar"
+  },
+  "banner": {
+    "demo": {
+      "message": "Modo demonstração: os dados são fictícios."
+    },
+    "backupPrompt": {
+      "message": "A pasta de backup precisa de autorização para continuar funcionando.",
+      "action": "Reconectar"
+    },
+    "backupDenied": {
+      "message": "O navegador negou o acesso à pasta de backup.",
+      "action": "Remover pasta"
+    },
+    "multiDevice": {
+      "message": "A sincronização entre computadores precisa de autorização para continuar funcionando.",
+      "action": "Reconectar"
+    },
+    "google": {
+      "message": "A conexão com o Google Drive expirou e precisa ser renovada.",
+      "action": "Reconectar"
+    }
+  },
+  "welcome": {
+    "title": "Bem-vindo ao Gimbo",
+    "privacyTitle": "Seus dados são só seus",
+    "privacyBody": "O Gimbo não tem servidores. Tudo fica armazenado no seu dispositivo, no armazenamento do navegador.",
+    "riskTitle": "O armazenamento do navegador pode ser apagado",
+    "riskBody": "Limpar o histórico, trocar de navegador ou reinstalar o sistema pode apagar seus dados sem aviso. Configure um backup em uma pasta do computador.",
+    "riskLink": "Por que o armazenamento do navegador é frágil?",
+    "dontShow": "Não mostrar novamente",
+    "setUpBackup": "Configurar backup",
+    "skip": "Seguir sem backup"
   }
 }
