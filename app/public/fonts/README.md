@@ -1,5 +1,12 @@
 # Fontes self-hospedadas — procedência (SEC-15)
 
+## `material-symbols-subset.woff2` (interface v2)
+
+**Material Symbols Outlined**, só com os ícones de `src/v2/ui/iconNames.ts`, com o eixo `FILL`.
+Gerada por `npm run icons` (`scripts/gen-icon-font.mjs`), que também grava a lista e o SHA-256 em
+`src/v2/ui/iconFont.manifest.json`; um teste falha se lista, manifesto e arquivo divergirem.
+Licença Apache 2.0 — ver `LICENSE-material-symbols.txt`.
+
 ## `figtree-latin-var.woff2` (interface v2)
 
 Fonte **Figtree**, subset `latin`, arquivo variável (eixo `wght`), 20.156 bytes.

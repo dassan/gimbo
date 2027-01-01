@@ -36,7 +36,7 @@ export default defineConfig({
     // SEC-15: a fonte precisa entrar no precache. Antes disso o app offline não tinha Inter
     // nenhuma — vinha do Google (inalcançável offline) e `.woff2` não está no globPatterns
     // default do plugin, então nada era precacheado e a tipografia caía para system-ui.
-    includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png', 'fonts/inter-latin-var.woff2', 'fonts/figtree-latin-var.woff2'],
+    includeAssets: ['favicon.ico', 'favicon.svg', 'icons/*.png', 'fonts/inter-latin-var.woff2', 'fonts/figtree-latin-var.woff2', 'fonts/material-symbols-subset.woff2'],
     manifest: {
       name: 'Gimbo — Finanças Pessoais',
       short_name: 'Gimbo',
