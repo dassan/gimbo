@@ -3,9 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck, AlertTriangle, HardDrive } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-const DISMISSED_KEY = 'gimbo_welcome_dismissed'
-const PENDING_KEY = 'gimbo_welcome_pending'
+import { dismissWelcome } from '@/shell/welcome'
 
 interface Props {
   onClose: () => void
@@ -17,21 +15,18 @@ export default function WelcomeModal({ onClose }: Props) {
   const [dontShow, setDontShow] = useState(true)
 
   function dismiss() {
-    if (dontShow) localStorage.setItem(DISMISSED_KEY, 'true')
-    localStorage.removeItem(PENDING_KEY)
+    dismissWelcome(dontShow)
     onClose()
   }
 
   function handleConfigureBackup() {
-    if (dontShow) localStorage.setItem(DISMISSED_KEY, 'true')
-    localStorage.removeItem(PENDING_KEY)
+    dismissWelcome(dontShow)
     onClose()
     void navigate('/settings/backup')
   }
 
   function handleDocLink() {
-    if (dontShow) localStorage.setItem(DISMISSED_KEY, 'true')
-    localStorage.removeItem(PENDING_KEY)
+    dismissWelcome(dontShow)
     onClose()
     void navigate('/docs/why-browser-storage')
   }

@@ -161,3 +161,45 @@ test('a galeria de componentes cabe em 390 px sem rolar de lado (V2-10)', async 
     .evaluateAll((icons) => [...new Set(icons.map((icon) => getComputedStyle(icon).textTransform))])
   expect(transforms).toEqual(['none'])
 })
+
+test('diálogo: modal no computador, painel no celular, foco preso e toast por cima (V2-11)', async ({
+  page,
+}) => {
+  await openAnaSouza(page, '/v2/dev/ui')
+  const opener = page.getByRole('button', { name: 'Abrir formulário' })
+  const dialog = page.getByRole('dialog', { name: 'Novo lançamento' })
+
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await opener.click()
+    await expect(dialog.getByRole('textbox', { name: 'Valor' })).toBeFocused()
+    // Espera a animação de entrada terminar antes de medir a posição.
+    await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+    const box = (await dialog.boundingBox())!
+    if (width < 1024) expect(Math.round(box.y + box.height)).toBe(height)
+    else expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2)
+
+    for (let step = 0; step < 14; step++) {
+      await page.keyboard.press('Tab')
+      // O foco fica no diálogo ou sai para o navegador; nunca para a página por trás.
+      expect(await page.evaluate(() => !document.activeElement?.closest('#root'))).toBe(true)
+    }
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+  }
+
+  await opener.click()
+  await dialog.getByRole('button', { name: 'Registrar lançamento' }).click()
+  const toast = page.getByRole('status').getByText('Lançamento registrado')
+  await expect(toast).toBeVisible()
+
+  // No celular, com o painel aberto, o toast não pode cobrir os botões do rodapé.
+  await opener.click()
+  await dialog.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  expect((await toast.boundingBox())!.y).toBeLessThan(100)
+})

@@ -27,3 +27,9 @@ export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize
     'disabled:cursor-not-allowed disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:opacity-60 disabled:hover:no-underline'
   )
 }
+
+/** O link de ação de um aviso (faixa e alerta). No celular, área de toque de 44 px. */
+export const NOTICE_ACTION = cn(
+  'min-h-11 text-label-lg underline underline-offset-4 lg:min-h-0',
+  FOCUS_RING
+)

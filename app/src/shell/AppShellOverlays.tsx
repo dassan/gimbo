@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FlaskConical, FolderSync, ShieldAlert, X } from 'lucide-react'
 import WelcomeModal from '@/components/WelcomeModal'
-import PerfPanel from '@/components/PerfPanel'
+import DevOverlays from '@/shell/DevOverlays'
 import Toast from '@/components/Toast'
 import PeerSyncToast from '@/components/PeerSyncToast'
 import type { AppShell } from '@/shell/useAppShell'
@@ -48,9 +48,7 @@ export default function AppShellOverlays({ shell, bannerTopClass }: AppShellOver
 
       {shell.showWelcome && <WelcomeModal onClose={shell.closeWelcome} />}
 
-      {import.meta.env.DEV && shell.perfMonitorOn && (
-        <PerfPanel onClose={shell.togglePerfMonitor} />
-      )}
+      <DevOverlays shell={shell} />
     </>
   )
 }

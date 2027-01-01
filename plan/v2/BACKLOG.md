@@ -27,7 +27,6 @@ Fase 4  Assistente        teste, decisão e só então itens novos
 
 | ID | Item | Depende de | Tam. | Status |
 |---|---|---|---|---|
-| V2-11 | **Modal, painel e avisos.** `Dialog` nas duas formas; toast, faixa e central de notificações próprios da v2, sobre `useAppShell()` | V2-10 | M | aberto |
 | V2-12 | **Navegação e período.** Barra lateral, barra inferior, cabeçalho, seletor de período e a conta de períodos em `lib/`. Item sem tela na v2 abre a v1 | V2-11 | M | aberto |
 | V2-13 | **Motor de saldo de hoje**, usado também para corrigir o `B-45` na v1 | V2-07 | P | aberto |
 | V2-14 | **Motor do cartão** (PRD §2.2) e passivo do Patrimônio, com o `NW-11` na v1 | V2-13 | M | aberto |
@@ -149,8 +148,7 @@ Pronto = critérios de aceite do PRD + checagem completa verde + capturas no PR.
   entrar no merge, nas partições de sync e nos hashes.
 - **v1 e caixinhas.** A v1 soma os vínculos sem sinal, então uma caixinha com resgate mostra valor
   diferente nela. Exceção já prevista em `V2.md` §5.1.
-- **Avisos.** `AppShellOverlays` usa componentes visuais da v1. O `V2-11` mantém `useAppShell()` e
-  troca só a apresentação; ao concluir, ajustar a regra no `CLAUDE.md`.
+- **Avisos.** A v2 usa `useAppShell()` com apresentação própria em `v2/app/` (`V2-11`).
 
 ---
 
@@ -176,3 +174,4 @@ Pronto = critérios de aceite do PRD + checagem completa verde + capturas no PR.
 | V2-08 | 2027-01-01. Tema em `app/src/v2/theme.css`, `data-ui="v2"` no `<html>`, Figtree hospedada e `cn()` com os tokens de texto |
 | V2-09 | 2027-01-01. `Icon` com subconjunto hospedado da Material Symbols (`npm run icons`), `Money` e `lib/money.ts`, valores ocultos e tradução dos ícones de categoria |
 | V2-10 | 2027-01-01. Componentes base em `app/src/v2/ui/` e galeria só de desenvolvimento em `/v2/dev/ui`, com aprovação visual no merge |
+| V2-11 | 2027-01-01. `Dialog` (modal e painel), confirmação, alerta, faixa, toast e central de notificações da v2 sobre o `useAppShell()` |

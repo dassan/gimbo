@@ -341,7 +341,7 @@ Medidas em px. Onde houver duas, a segunda é a do celular.
 
 | Variante | Aparência | Uso |
 | :--- | :--- | :--- |
-| Contornado | `card`, contorno, padding 24 (16 no celular) | Padrão |
+| Contornado | `card`, contorno, padding 16 na vertical e 24 na horizontal (16 no celular) | Padrão |
 | Preenchido | `primary` / `on-primary`, sem contorno | **O** indicador da tela; no máximo um |
 | Em destaque | Contornado, com borda `primary` | Período atual, dia de hoje |
 | Interativo | Contornado, padding 16; hover muda a borda para `primary` | Conta, caixinha |
@@ -649,10 +649,10 @@ título, nunca "Sim".
 | Toast | Resposta a uma ação do usuário | Canto inferior direito, `inverse-surface`, 2,8 s, `role="status"` |
 | Notificação | Evento do sistema | Lista no sino, só durante a sessão |
 | Faixa | Estado que persiste | Largura total acima do conteúdo |
-| Alerta no lugar | Problema de uma seção | `error-container` a 40% + borda `error` + ação, `role="alert"` |
+| Alerta no lugar | Problema de uma seção | `error-container` a 40% + borda `error`, na altura e com o link de ação da faixa, `role="alert"` |
 
 - **Toast** com ação ("Ver", "Desfazer") fica 6 s e pausa no foco e no hover **[Proposta]**. No
-  celular, acima da barra inferior.
+  celular, acima da barra inferior; com um painel aberto, no topo, para não cobrir os botões dele.
 - **Faixa:** 32 × 8, `body-sm`, ação sublinhada e dispensar. Atenção: `secondary-container` com borda
   `accent`. Informação: `surface-variant`. Uma por vez, na prioridade de `activeBanner` (`shell/`).
   Exemplos: backup em pasta desconectado, modo demonstração.

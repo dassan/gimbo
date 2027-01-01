@@ -4,5 +4,59 @@
   },
   "field": {
     "optional": "(optional)"
+  },
+  "locale": "en-US",
+  "dialog": {
+    "close": "Close",
+    "cancel": "Cancel"
+  },
+  "strip": {
+    "dismiss": "Dismiss notice"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "empty": "No notifications.",
+    "unread": "Unread.",
+    "dismiss": "Dismiss notification",
+    "justNow": "now",
+    "sessionOnly": "Notifications last for this session only and are gone on reload.",
+    "fromPeers_one": "{{count}} new transaction from another device",
+    "fromPeers_other": "{{count}} new transactions from another device",
+    "update": "New version available",
+    "reload": "Update"
+  },
+  "banner": {
+    "demo": {
+      "message": "Demo mode: the data is fictional."
+    },
+    "backupPrompt": {
+      "message": "The backup folder needs permission to keep working.",
+      "action": "Reconnect"
+    },
+    "backupDenied": {
+      "message": "The browser denied access to the backup folder.",
+      "action": "Remove folder"
+    },
+    "multiDevice": {
+      "message": "Sync between computers needs permission to keep working.",
+      "action": "Reconnect"
+    },
+    "google": {
+      "message": "The Google Drive connection expired and needs to be renewed.",
+      "action": "Reconnect"
+    }
+  },
+  "welcome": {
+    "title": "Welcome to Gimbo",
+    "privacyTitle": "Your data is yours alone",
+    "privacyBody": "Gimbo has no servers. Everything is stored on your device, in the browser's storage.",
+    "riskTitle": "Browser storage can be wiped",
+    "riskBody": "Clearing history, switching browsers or reinstalling your system can erase your data without warning. Set up a backup to a folder on your computer.",
+    "riskLink": "Why is browser storage fragile?",
+    "dontShow": "Don't show again",
+    "setUpBackup": "Set up backup",
+    "skip": "Continue without backup"
   }
 }

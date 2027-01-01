@@ -4,11 +4,11 @@ import { cn } from '@/lib/utils'
 import { FOCUS_RING } from './styles'
 
 const VARIANT = {
-  outlined: 'border border-outline-variant bg-card p-4 lg:p-6',
+  outlined: 'border border-outline-variant bg-card p-4 lg:px-6',
   /** **O** indicador da tela; no máximo um. Todo o texto de dentro passa a `on-primary`. */
-  filled: 'bg-primary p-4 text-on-primary [&_*]:text-on-primary lg:p-6',
+  filled: 'bg-primary p-4 text-on-primary [&_*]:text-on-primary lg:px-6',
   /** Período atual, dia de hoje. */
-  highlight: 'border border-primary bg-card p-4 lg:p-6',
+  highlight: 'border border-primary bg-card p-4 lg:px-6',
   /** Bloco dentro de outro cartão, resumo em modal. */
   inset: 'border border-outline-variant bg-inset p-4',
 }
