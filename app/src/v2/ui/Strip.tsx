@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import '@/v2/i18n'
 import { Icon } from './Icon'
-import { FOCUS_RING } from './styles'
+import { FOCUS_RING, NOTICE_ACTION } from './styles'
 
 const TONE = {
   attention: 'border-accent bg-secondary-container text-on-secondary-container',
@@ -31,14 +31,7 @@ export function Strip({ tone, children, action, onDismiss }: StripProps) {
       <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <span>{children}</span>
         {action && (
-          <button
-            type="button"
-            onClick={action.onClick}
-            className={cn(
-              'min-h-11 text-label-lg underline underline-offset-4 lg:min-h-0',
-              FOCUS_RING
-            )}
-          >
+          <button type="button" onClick={action.onClick} className={NOTICE_ACTION}>
             {action.label}
           </button>
         )}

@@ -221,7 +221,7 @@ export default function Gallery() {
           A pasta de backup precisa de autorização para continuar funcionando.
         </Strip>
         <Strip tone="info">Modo demonstração: os dados são fictícios.</Strip>
-        <Alert action={<Button variant="secondary">Reconectar</Button>}>
+        <Alert action={{ label: 'Reconectar', onClick: () => undefined }}>
           O navegador perdeu o acesso à pasta.
         </Alert>
         <Dialog

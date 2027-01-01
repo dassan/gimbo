@@ -649,7 +649,7 @@ título, nunca "Sim".
 | Toast | Resposta a uma ação do usuário | Canto inferior direito, `inverse-surface`, 2,8 s, `role="status"` |
 | Notificação | Evento do sistema | Lista no sino, só durante a sessão |
 | Faixa | Estado que persiste | Largura total acima do conteúdo |
-| Alerta no lugar | Problema de uma seção | `error-container` a 40% + borda `error` + ação, `role="alert"` |
+| Alerta no lugar | Problema de uma seção | `error-container` a 40% + borda `error`, na altura e com o link de ação da faixa, `role="alert"` |
 
 - **Toast** com ação ("Ver", "Desfazer") fica 6 s e pausa no foco e no hover **[Proposta]**. No
   celular, acima da barra inferior; com um painel aberto, no topo, para não cobrir os botões dele.
