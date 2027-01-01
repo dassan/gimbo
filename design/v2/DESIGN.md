@@ -341,7 +341,7 @@ Medidas em px. Onde houver duas, a segunda é a do celular.
 
 | Variante | Aparência | Uso |
 | :--- | :--- | :--- |
-| Contornado | `card`, contorno, padding 24 (16 no celular) | Padrão |
+| Contornado | `card`, contorno, padding 16 na vertical e 24 na horizontal (16 no celular) | Padrão |
 | Preenchido | `primary` / `on-primary`, sem contorno | **O** indicador da tela; no máximo um |
 | Em destaque | Contornado, com borda `primary` | Período atual, dia de hoje |
 | Interativo | Contornado, padding 16; hover muda a borda para `primary` | Conta, caixinha |
