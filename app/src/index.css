@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./v2/theme.css";
 
 /* SEC-15 — Inter self-hospedada. Antes daqui saía um `@import` para fonts.googleapis.com, que
    entregava IP/User-Agent/Referer de toda visita ao Google antes de qualquer ação do usuário —
@@ -118,6 +119,8 @@ body {
 
 /* ── Card shadow utilities ────────────────────────────────── */
 .shadow-card {
+  /* O `--color-card` da v2 faz o Tailwind gerar um `shadow-card` de cor com o mesmo nome. */
+  --tw-shadow-color: initial;
   box-shadow: 0 1px 3px rgba(10, 31, 22, 0.08);
 }
 .shadow-card-ambient {

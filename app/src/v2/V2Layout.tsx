@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { useAppShell } from '@/shell/useAppShell'
@@ -9,6 +10,15 @@ import AppShellOverlays from '@/shell/AppShellOverlays'
  */
 export default function V2Layout() {
   const shell = useAppShell()
+
+  // O tema da v2 fica no <html> para alcançar o fundo do `body` e o que for renderizado em portal.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.ui = 'v2'
+    return () => {
+      delete root.dataset.ui
+    }
+  }, [])
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">

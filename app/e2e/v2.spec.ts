@@ -75,3 +75,47 @@ test('o cofre fictício da Ana Souza é gravado inteiro e abre na v2 (V2-07)', a
     today: '10/12/2026',
   })
 })
+
+test('o tema e a fonte da v2 valem em /v2 e saem ao voltar para a v1 (V2-08)', async ({ page }) => {
+  await openAnaSouza(page, '/v2')
+  await expect(page.getByRole('heading', { name: 'Hello v2!' })).toBeVisible()
+
+  const readTheme = () =>
+    page.evaluate(async () => {
+      await document.fonts.ready
+      const body = getComputedStyle(document.body)
+      return {
+        ui: document.documentElement.dataset.ui ?? null,
+        font: body.fontFamily.split(',')[0].replace(/"|'/g, ''),
+        background: body.backgroundColor,
+        figtreeLoaded: [...document.fonts].some(
+          (face) => face.family.replace(/"|'/g, '') === 'Figtree' && face.status === 'loaded'
+        ),
+      }
+    })
+
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.evaluate(() => document.documentElement.classList.remove('dark'))
+  expect(await readTheme()).toEqual({
+    ui: 'v2',
+    font: 'Figtree',
+    background: 'rgb(252, 252, 250)',
+    figtreeLoaded: true,
+  })
+
+  await page.evaluate(() => document.documentElement.classList.add('dark'))
+  expect((await readTheme()).background).toBe('rgb(18, 20, 18)')
+
+  // Navegação no cliente, sem recarregar: é a desmontagem do V2Layout que tira o atributo.
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('dark')
+    window.history.pushState({}, '', '/dashboard')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await expect(page.getByRole('navigation').first()).toBeVisible()
+  expect(await readTheme()).toMatchObject({
+    ui: null,
+    font: 'Inter',
+    background: 'rgb(244, 245, 240)',
+  })
+})

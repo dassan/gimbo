@@ -1,5 +1,20 @@
 # Fontes self-hospedadas — procedência (SEC-15)
 
+## `figtree-latin-var.woff2` (interface v2)
+
+Fonte **Figtree**, subset `latin`, arquivo variável (eixo `wght`), 20.156 bytes.
+
+| | |
+|---|---|
+| SHA-256 | `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd` |
+| Origem | `https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2` |
+| Baixado em | 2027-01-01 |
+| Licença | SIL Open Font License 1.1 — ver `OFL-figtree.txt` |
+
+Mesmo critério e mesmo procedimento de atualização do Inter (abaixo), trocando a família para
+`Figtree:wght@400..700`; o `@font-face` fica em `src/v2/theme.css`. Conferir que o arquivo novo
+mantém o recurso `tnum`, de que os valores em coluna dependem.
+
 ## `inter-latin-var.woff2`
 
 Fonte **Inter**, subset `latin`, arquivo variável (eixo `wght`), 48.256 bytes.

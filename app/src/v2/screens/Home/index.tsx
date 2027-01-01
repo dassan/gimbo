@@ -2,7 +2,7 @@
 export default function Home() {
   return (
     <div className="flex flex-1 items-center justify-center">
-      <h1 className="text-2xl font-semibold text-on-surface">Hello v2!</h1>
+      <h1 className="text-headline-lg text-on-surface">Hello v2!</h1>
     </div>
   )
 }

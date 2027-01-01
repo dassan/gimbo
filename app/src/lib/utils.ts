@@ -10,7 +10,27 @@ import type {
   Transaction,
 } from '@/types'
 import { clsx, type ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
+import { extendTailwindMerge } from 'tailwind-merge'
+
+/**
+ * Tokens de texto de `src/v2/theme.css`. O `tailwind-merge` não os conhece e os trataria como cor,
+ * descartando a tipografia em `cn('text-label-lg text-primary')` (design/v2/DESIGN.md §12.3).
+ */
+export const V2_TEXT_TOKENS = [
+  'display-lg',
+  'display-lg-mobile',
+  'headline-lg',
+  'headline-md',
+  'title-md',
+  'body-md',
+  'body-sm',
+  'label-lg',
+  'label-sm',
+  'mono-md',
+  'mono-sm',
+]
+
+const twMerge = extendTailwindMerge({ extend: { theme: { text: V2_TEXT_TOKENS } } })
 
 /** Merge Tailwind classes safely. */
 export function cn(...inputs: ClassValue[]) {
