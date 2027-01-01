@@ -1,6 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import V2Layout from '@/v2/V2Layout'
 import Home from '@/v2/screens/Home'
+
+// Galeria de componentes (V2-10): fora do build de produção.
+const Gallery = import.meta.env.DEV ? lazy(() => import('@/v2/dev/Gallery')) : null
 
 /**
  * Ponto de entrada da interface v2, montado em `/v2/*` por `App.tsx` via `React.lazy` — quem
@@ -14,6 +18,16 @@ export default function V2App() {
     <Routes>
       <Route element={<V2Layout />}>
         <Route index element={<Home />} />
+        {Gallery && (
+          <Route
+            path="dev/ui"
+            element={
+              <Suspense fallback={null}>
+                <Gallery />
+              </Suspense>
+            }
+          />
+        )}
         <Route path="*" element={<Navigate to="/v2" replace />} />
       </Route>
     </Routes>

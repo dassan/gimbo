@@ -120,6 +120,7 @@ de `surface-container-*` direto nos componentes:
 | `field` (campo dentro de modal) | `surface-container-low` | `surface-container-high` |
 | `raised` (aba ativa sobre `inset`) | `surface-container-lowest` | `surface-container-high` |
 | `hover` | `surface-container` | `surface-container-high` |
+| `fill` (selo neutro, bloco de data, avatar neutro, esqueleto) | `surface-container` | `surface-container-high` |
 | `scrim` | `inverse-surface` a 40% | `#000000` a 60% |
 
 ### 3.3 Significado das cores em valores
@@ -846,6 +847,7 @@ Arquivo sugerido, importado por `index.css`: `app/src/v2/theme.css`.
   --color-field: #f7f7f4;
   --color-raised: #ffffff;
   --color-hover: #efeeeb;
+  --color-fill: #efeeeb;
   --color-scrim: rgb(47 49 47 / 0.4);
 
   /* Séries de gráfico (§10.2) */
@@ -968,6 +970,7 @@ Arquivo sugerido, importado por `index.css`: `app/src/v2/theme.css`.
   --color-field: #292a29;
   --color-raised: #292a29;
   --color-hover: #292a29;
+  --color-fill: #292a29;
   --color-scrim: rgb(0 0 0 / 0.6);
 
   --color-series-1: #a0d1bb;

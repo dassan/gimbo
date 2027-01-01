@@ -27,7 +27,6 @@ Fase 4  Assistente        teste, decisão e só então itens novos
 
 | ID | Item | Depende de | Tam. | Status |
 |---|---|---|---|---|
-| V2-10 | **Componentes base** em `v2/ui/` (`design/v2/DESIGN.md` §12.5, passo 2) e galeria só de desenvolvimento em `/v2/dev/ui`. **Aprovação visual do mantenedor** antes de seguir | V2-09 | G | aberto |
 | V2-11 | **Modal, painel e avisos.** `Dialog` nas duas formas; toast, faixa e central de notificações próprios da v2, sobre `useAppShell()` | V2-10 | M | aberto |
 | V2-12 | **Navegação e período.** Barra lateral, barra inferior, cabeçalho, seletor de período e a conta de períodos em `lib/`. Item sem tela na v2 abre a v1 | V2-11 | M | aberto |
 | V2-13 | **Motor de saldo de hoje**, usado também para corrigir o `B-45` na v1 | V2-07 | P | aberto |
@@ -176,3 +175,4 @@ Pronto = critérios de aceite do PRD + checagem completa verde + capturas no PR.
 | V2-07 | 2026-12-31. Porta por worktree, E2E da v2 no PR, cobertura por arquivo em `lib/` inteira e cofre fictício da Ana Souza. Ver §3.4 |
 | V2-08 | 2027-01-01. Tema em `app/src/v2/theme.css`, `data-ui="v2"` no `<html>`, Figtree hospedada e `cn()` com os tokens de texto |
 | V2-09 | 2027-01-01. `Icon` com subconjunto hospedado da Material Symbols (`npm run icons`), `Money` e `lib/money.ts`, valores ocultos e tradução dos ícones de categoria |
+| V2-10 | 2027-01-01. Componentes base em `app/src/v2/ui/` e galeria só de desenvolvimento em `/v2/dev/ui`, com aprovação visual no merge |

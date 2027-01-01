@@ -146,3 +146,18 @@ test('cada ícone da lista vira um glifo na fonte hospedada (V2-09)', async ({ p
   )
   expect(broken).toEqual([])
 })
+
+test('a galeria de componentes cabe em 390 px sem rolar de lado (V2-10)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openAnaSouza(page, '/v2/dev/ui')
+  await expect(page.getByRole('heading', { name: 'Componentes da v2' })).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  ).toBeLessThanOrEqual(0)
+
+  // Dentro de um rótulo em maiúsculas o ícone continua glifo, e não o nome dele escrito.
+  const transforms = await page
+    .locator('.v2-icon')
+    .evaluateAll((icons) => [...new Set(icons.map((icon) => getComputedStyle(icon).textTransform))])
+  expect(transforms).toEqual(['none'])
+})
