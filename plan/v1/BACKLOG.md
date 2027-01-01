@@ -16,7 +16,7 @@ comentários de código.
 
 | Prefixo | Uso | Próximo |
 |---------|-----|---------|
-| `B` | Bugs | B-46 |
+| `B` | Bugs | B-47 |
 | `M` | Melhorias | M-113 |
 | `CC` | Cartão de crédito | CC-36 |
 | `R` | Relatórios | R-22 |
@@ -103,6 +103,7 @@ o mesmo cofre (decidido em 2026-12-10). Regras em `ARCHITECTURE.md` → "Interfa
 
 | ID | Descrição | Status |
 |----|----|----|
+| B-46 | **Teste das Caixinhas dependia da data de hoje.** Os testes de `setQuadrantesInferFromHistory` não fixavam o relógio, e o CI passou a falhar em 2027-01-01, quando o histórico da fixture saiu da janela de meses. Sem mudança no app. | resolvido (2027-01-01) |
 | V2-01 | **Extrair o comportamento comum do `AppLayout` para `shell/`.** Banners de backup/sync, toasts, boas-vindas, telemetria e `PerfPanel` saíram do layout da v1 para `shell/useAppShell.ts` + `shell/AppShellOverlays.tsx`, para que a v2 não perca esses avisos. Regra de um banner por vez virou `activeBanner`, com a mesma prioridade. Sem mudança visual na v1. | resolvido (2026-12-10) |
 | V2-02 | **Rota `/v2` com layout próprio e tela inicial.** `src/v2/` (`V2App`, `V2Layout`, `screens/Home` com "Hello v2!" centralizado), carregado por `React.lazy` só com o cofre carregado. E2E em `e2e/v2.spec.ts`. | resolvido (2026-12-10) |
 | V2-03 | **`noindex` em `/v2` e documentação.** `X-Robots-Tag` em `public/_headers`; seção "Interfaces v1 e v2" em `ARCHITECTURE.md`; regras de import e de schema aditivo no `CLAUDE.md`. | resolvido (2026-12-10) |

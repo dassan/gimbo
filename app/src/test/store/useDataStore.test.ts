@@ -1942,8 +1942,16 @@ describe('setQuadrantesEnabled', () => {
 // ─── Sugestão de meta por histórico (F-30/BX-12) ───────────────────────────────
 
 describe('setQuadrantesInferFromHistory', () => {
+  // A inferência olha os últimos meses completos a partir de hoje: sem relógio fixo, o histórico
+  // das fixtures sai da janela conforme o tempo passa (B-46).
   beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-08-15T12:00:00'))
     useDataStore.setState({ quadrantesSuggestionFallbackCount: null })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
   })
 
   it('persists the toggle', () => {
