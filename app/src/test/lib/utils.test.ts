@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
+  cn,
+  V2_TEXT_TOKENS,
   todayStr,
   formatCurrency,
   setCurrencyDefaults,
@@ -2415,5 +2418,25 @@ describe('matchDescriptionSuggestions (M-80)', () => {
   it('respects the limit', () => {
     const result = matchDescriptionSuggestions(index, 'a', 2)
     expect(result).toHaveLength(2)
+  })
+})
+
+describe('cn() com os tokens de texto da v2', () => {
+  it('a lista de tokens é a mesma de src/v2/theme.css', () => {
+    const css = readFileSync('src/v2/theme.css', 'utf-8')
+    const names = [...css.matchAll(/^\s*--text-([a-z-]+?):/gm)]
+      .map((match) => match[1])
+      .filter((name) => !name.includes('--'))
+
+    expect(V2_TEXT_TOKENS).toEqual(names)
+  })
+
+  it.each(V2_TEXT_TOKENS)('mantém text-%s junto de uma cor', (token) => {
+    expect(cn(`text-${token}`, 'text-primary')).toBe(`text-${token} text-primary`)
+  })
+
+  it('entre dois tamanhos, vale o último', () => {
+    expect(cn('text-label-lg', 'text-body-md')).toBe('text-body-md')
+    expect(cn('text-sm', 'text-mono-md')).toBe('text-mono-md')
   })
 })

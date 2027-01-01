@@ -169,6 +169,9 @@ CI verde obrigatório. Nenhum `TODO` no código.
 `dassan/landing-page`, `dassan/sync-mobile`). Um tópico agrupa todo um esforço relacionado e pode
 acumular vários itens do backlog antes de virar PR; a branch só fecha quando o tópico fecha.
 
+**Exceção — itens `V2-XX`** (decidida em 2027-01-01): cada item da v2 é um PR próprio, em sua branch
+`dassan/v2-<assunto>` (`plan/v2/BACKLOG.md` §3). PRs pequenos facilitam a revisão.
+
 **Um item por commit continua valendo.** É o commit que carrega o ID (`SEC-03`, `MB-08`…) e o
 "porquê" — a granularidade que dá rollback e leitura de histórico. O que mudou foi só o escopo da
 branch, não o do commit.
